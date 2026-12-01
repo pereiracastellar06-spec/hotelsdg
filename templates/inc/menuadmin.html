@@ -1,0 +1,139 @@
+{% load static %}
+
+<style>
+    .sidebar {
+        width: 260px;
+        background-color: var(--sidebar-bg, #132238);
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: #f8f9fa;
+    }
+
+    .sidebar .brand {
+        padding: 1.25rem 1rem 0.75rem;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.85);
+        padding: 0.48rem 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-size: 0.9rem;
+    }
+
+    .sidebar .nav-link:hover {
+        color: #ffffff;
+        background-color: rgba(20, 184, 166, 0.25);
+    }
+
+    .sidebar .nav-link.active-teal {
+        color: #ffffff;
+        background-color: #10b981;
+        font-weight: 600;
+    }
+
+    .sidebar .text-muted {
+        color: rgba(255, 255, 255, 0.65) !important;
+    }
+
+    .sidebar-top {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .sidebar-top::-webkit-scrollbar {
+        width: 4px;
+    }
+    .sidebar-top::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+    }
+
+    .sidebar-footer {
+        flex-shrink: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background-color: var(--sidebar-bg, #132238);
+    }
+</style>
+
+<div class="sidebar">
+    <div class="sidebar-top">
+        <div class="brand">
+            <h5 class="fw-bold mb-1 text-white">SOL DE LA <br>GUAJIRA</h5>
+            <small class="text-muted" style="font-size: 0.7rem; letter-spacing: 1.5px;">— HOTEL —</small>
+        </div>
+
+        <div class="px-3 pt-3 pb-2">
+            <div class="text-white fw-semibold text-truncate" style="font-size: 0.95rem;">
+                {{ nombre_usuario|default:"Administrador" }}
+            </div>
+            <div class="text-muted" style="font-size: 0.72rem;">
+                Hotel Sol de la Guajira
+            </div>
+        </div>
+
+        <div class="menu px-2 py-1">
+            <a href="/ahome" class="nav-link {% if request.path == '/ahome' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-table-columns"></i> Dashboard
+            </a>
+            <a href="/indicadores" class="nav-link {% if request.path == '/indicadores' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-chart-line"></i> Indicadores
+            </a>
+            <a href="/reportes" class="nav-link {% if request.path == '/reportes' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-file-lines"></i> Reportes
+            </a>
+            <a href="/areservas" class="nav-link {% if request.path == '/areservas' or '/areservas/' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-calendar-check"></i> Reservas
+            </a>
+            <a href="/ingresos" class="nav-link {% if request.path == '/ingresos' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-sack-dollar"></i> Ingresos
+            </a>
+            <a href="/ocupacion" class="nav-link {% if request.path == '/ocupacion' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-bed-pulse"></i> Ocupación
+            </a>
+            <a href="/estadisticas" class="nav-link {% if request.path == '/estadisticas' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-chart-pie"></i> Estadísticas
+            </a>
+            <a href="/ausuarios" class="nav-link {% if request.path == '/ausuarios' or '/ausuarios/' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-users"></i> Usuarios
+            </a>
+            <a href="/ahabitaciones" class="nav-link {% if request.path == '/ahabitaciones' or '/ahabitaciones/' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-bed"></i> Habitaciones
+            </a>
+            <a href="/atipohab" class="nav-link {% if request.path == '/atipohab' or request.path == '/tipohab' or '/atipohab/' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-door-open"></i> Tipos de Habitación
+            </a>
+            <a href="/aservicios" class="nav-link {% if request.path == '/aservicios' or '/aservicios/' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-concierge-bell"></i> Servicios
+            </a>
+            <a href="/ahuespedes" class="nav-link {% if request.path == '/ahuespedes' or '/ahuespedes/' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-user-group"></i> Huéspedes
+            </a>
+            <a href="/apagos" class="nav-link {% if request.path == '/apagos' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-credit-card"></i> Pagos
+            </a>
+            <a href="/infohotel" class="nav-link {% if request.path == '/infohotel' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-hotel"></i> Sobre el Hotel
+            </a>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="p-3">
+            <a href="/logout" class="nav-link rounded d-flex align-items-center gap-2 text-decoration-none" style="color: rgba(255, 255, 255, 0.85);">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Cerrar Sesión</span>
+            </a>
+        </div>
+    </div>
+</div>

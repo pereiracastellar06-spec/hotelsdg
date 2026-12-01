@@ -1,0 +1,260 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .topbar-glass {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--card-border);
+        border-radius: 18px;
+        padding: 0.85rem 1.5rem;
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .search-box {
+        background: rgba(241, 245, 249, 0.85);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 0.5rem 1rem;
+        width: 100%;
+        max-width: 380px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--text-muted);
+    }
+
+    .search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 0.9rem;
+        color: #0f172a;
+    }
+
+    .dash-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .dash-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+
+    .kpi-icon-box {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+
+    .kpi-value {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.2;
+    }
+
+    .kpi-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .text-teal {
+        color: #12b886;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+
+    .bg-purple-soft {
+        background: rgba(139, 92, 246, 0.14);
+        color: #7c3aed;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- BARRA SUPERIOR -->
+    <div class="topbar-glass">
+        <form method="GET" action="/areservas" class="search-box">
+            <i class="fa-solid fa-magnifying-glass text-teal"></i>
+            <input type="text" name="q" placeholder="Buscar reservas, huéspedes...">
+        </form>
+
+        <div class="d-flex align-items-center gap-3 ms-auto">
+            <span class="badge rounded-pill bg-teal-soft px-3 py-2 fw-semibold">
+                <i class="fa-solid fa-circle-check me-1"></i> Sistema Activo
+            </span>
+            <div class="d-flex align-items-center gap-2 border-start ps-3">
+                <div class="text-white rounded-circle d-flex align-items-center justify-content-center fw-bold"
+                     style="width: 38px; height: 38px; font-size: 0.85rem; background: var(--primary-gradient);">
+                    {{ request.session.usuario_nombre|default:"AD"|slice:":2"|upper }}
+                </div>
+                <div>
+                    <div class="fw-bold small" style="color: var(--text-main);">{{ request.session.usuario_nombre|default:"Administrador" }}</div>
+                    <div style="font-size: 0.72rem; color: var(--text-muted);">Administrador</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SALUDO -->
+    <div class="mb-4">
+        <span class="badge bg-dark bg-opacity-50 text-white mb-2 px-3 py-1 rounded-pill">Panel de Control · Inicio</span>
+        <h2 class="fw-bold text-white mb-1">Buenos días, {{ request.session.usuario_nombre|default:"Administrador" }} ☀️</h2>
+        <p class="text-white-50 mb-0">{{ fecha_actual|date:"d/m/Y" }}</p>
+    </div>
+
+    <!-- FILA 1: 3 TARJETAS PRINCIPALES -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="kpi-label mb-1">Ocupación Actual</div>
+                        <div class="kpi-value">{{ porcentaje_ocupacion|default:"0" }}%</div>
+                    </div>
+                    <div class="kpi-icon-box bg-teal-soft">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar" style="width: {{ porcentaje_ocupacion|default:'0' }}%; background: var(--primary-gradient);"></div>
+                </div>
+                <small class="text-teal fw-semibold">Porcentaje de habitaciones ocupadas</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="kpi-label mb-1">Reservas Activas</div>
+                        <div class="kpi-value">{{ reservas_activas|default:"0" }}</div>
+                    </div>
+                    <div class="kpi-icon-box bg-warning bg-opacity-10 text-warning">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                </div>
+                <small class="text-success fw-semibold">
+                    <i class="fa-solid fa-arrow-trend-up me-1"></i>Reservas vigentes en el sistema
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="kpi-label mb-1">Ingresos del Mes</div>
+                        <div class="kpi-value">${{ ingresos_mes|default:"0" }}</div>
+                    </div>
+                    <div class="kpi-icon-box bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                </div>
+                <small class="text-success fw-semibold">
+                    <i class="fa-solid fa-arrow-up me-1"></i>Pagos registrados este mes
+                </small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILA 2: 3 TARJETAS OPERATIVAS -->
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="kpi-label mb-1">Habitaciones Disponibles</div>
+                        <div class="kpi-value">{{ hab_disponibles|default:"0" }}</div>
+                    </div>
+                    <div class="kpi-icon-box bg-info bg-opacity-10 text-info">
+                        <i class="fa-solid fa-door-open"></i>
+                    </div>
+                </div>
+                <small style="color: var(--text-muted);">de {{ total_habitaciones|default:"0" }} habitaciones totales</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="kpi-label mb-1">Huéspedes Alojados</div>
+                        <div class="kpi-value">{{ huespedes_alojados|default:"0" }}</div>
+                    </div>
+                    <div class="kpi-icon-box bg-purple-soft">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                </div>
+                <small style="color: var(--text-muted);">Actualmente en el hotel</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="dash-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="kpi-label mb-1">Servicios Vendidos</div>
+                        <div class="kpi-value">${{ servicios_vendidos|default:"0" }}</div>
+                    </div>
+                    <div class="kpi-icon-box bg-primary bg-opacity-10 text-primary">
+                        <i class="fa-solid fa-concierge-bell"></i>
+                    </div>
+                </div>
+                <small style="color: var(--text-muted);">Acumulado este mes</small>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

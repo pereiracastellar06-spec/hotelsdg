@@ -1,0 +1,252 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --subcard-bg: rgba(248, 250, 252, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --subcard-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .ind-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .ind-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.4rem 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .ind-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+
+    .ind-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+    }
+
+    .ind-value {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: var(--text-main);
+        line-height: 1.2;
+    }
+
+    .ind-label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .ind-panel {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+    }
+
+    .estado-box {
+        background: var(--subcard-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        padding: 1rem 1.15rem;
+        height: 100%;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="ind-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Indicadores</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-chart-line me-2" style="color: #12b886;"></i>Indicadores de Gestión</h2>
+            <p class="text-white-50 mb-0">Métricas calculadas en tiempo real según los registros del hotel</p>
+        </div>
+    </div>
+
+    <!-- FILA 1: INDICADORES PRINCIPALES -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="ind-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="ind-label mb-1">Tasa de Ocupación</div>
+                        <div class="ind-value">{{ tasa_ocupacion|default:0 }}%</div>
+                    </div>
+                    <div class="ind-icon bg-teal-soft">
+                        <i class="fa-solid fa-percent"></i>
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar" style="width: {{ tasa_ocupacion|default:0 }}%; background: var(--primary-gradient);"></div>
+                </div>
+                <small style="color: var(--text-muted);">
+                    {{ habitaciones_ocupadas|default:0 }} ocupadas de {{ total_habitaciones|default:0 }} habitaciones
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="ind-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="ind-label mb-1">Ingresos Acumulados</div>
+                        <div class="ind-value">${{ ingresos_totales|default:0 }}</div>
+                    </div>
+                    <div class="ind-icon bg-success bg-opacity-10 text-success">
+                        <i class="fa-solid fa-sack-dollar"></i>
+                    </div>
+                </div>
+                <small style="color: var(--text-muted);">Suma del monto total de reservas registradas</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="ind-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <div class="ind-label mb-1">Tarifa Promedio (ADR)</div>
+                        <div class="ind-value">${{ tarifa_promedio|default:0 }}</div>
+                    </div>
+                    <div class="ind-icon bg-info bg-opacity-10 text-info">
+                        <i class="fa-solid fa-tags"></i>
+                    </div>
+                </div>
+                <small style="color: var(--text-muted);">Promedio por reserva / habitación registrada</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILA 2: INDICADORES OPERATIVOS -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="ind-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="ind-label">Total Reservas</span>
+                    <i class="fa-solid fa-calendar-days text-success"></i>
+                </div>
+                <div class="ind-value">{{ total_reservas|default:0 }}</div>
+                <small style="color: var(--text-muted);">Registradas en BD</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="ind-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="ind-label">Huéspedes Registrados</span>
+                    <i class="fa-solid fa-user-group text-primary"></i>
+                </div>
+                <div class="ind-value">{{ total_huespedes|default:0 }}</div>
+                <small style="color: var(--text-muted);">En el sistema</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="ind-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="ind-label">Servicios Activos</span>
+                    <i class="fa-solid fa-concierge-bell text-warning"></i>
+                </div>
+                <div class="ind-value">{{ servicios_activos|default:0 }}</div>
+                <small style="color: var(--text-muted);">de {{ total_servicios|default:0 }} servicios</small>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="ind-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="ind-label">Hab. Disponibles</span>
+                    <i class="fa-solid fa-door-open" style="color: #12b886;"></i>
+                </div>
+                <div class="ind-value">{{ habitaciones_disponibles|default:0 }}</div>
+                <small style="color: var(--text-muted);">Listas para asignar</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESUMEN POR ESTADO DE RESERVA -->
+    <div class="ind-panel">
+        <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+            <i class="fa-solid fa-layer-group me-2" style="color: #12b886;"></i>Estado de Reservas
+        </h5>
+        <div class="row g-3">
+            <div class="col-sm-6 col-lg-3">
+                <div class="estado-box">
+                    <div class="small fw-semibold text-success mb-1">Confirmadas</div>
+                    <div class="fs-4 fw-bold" style="color: var(--text-main);">{{ reservas_confirmadas|default:0 }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="estado-box">
+                    <div class="small fw-semibold text-warning mb-1">Pendientes</div>
+                    <div class="fs-4 fw-bold" style="color: var(--text-main);">{{ reservas_pendientes|default:0 }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="estado-box">
+                    <div class="small fw-semibold text-primary mb-1">Completadas</div>
+                    <div class="fs-4 fw-bold" style="color: var(--text-main);">{{ reservas_ocupadas_finalizadas|default:0 }}</div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="estado-box">
+                    <div class="small fw-semibold text-danger mb-1">Canceladas</div>
+                    <div class="fs-4 fw-bold" style="color: var(--text-main);">{{ reservas_canceladas|default:0 }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,402 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .usr-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .usr-card, .form-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .form-card {
+        padding: 2rem;
+    }
+
+    .usr-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.2rem 1.35rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-label i {
+        color: var(--primary);
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.92rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .btn-custom-primary {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.68rem 1.35rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .usr-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    .usr-table td {
+        padding: 0.9rem 1rem;
+        color: var(--text-main);
+        font-size: 0.92rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .avatar-usr {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 1px solid var(--card-border);
+    }
+
+    .avatar-placeholder {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .badge-estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-estado.activo {
+        background: rgba(16, 185, 129, 0.14);
+        color: #099268;
+    }
+
+    .badge-estado.inactivo {
+        background: rgba(239, 68, 68, 0.14);
+        color: #dc2626;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="usr-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Usuarios</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-users-gear me-2" style="color: #12b886;"></i>Gestión de Usuarios</h2>
+            <p class="text-white-50 mb-0">Administración de cuentas, roles y estados del personal del hotel</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="#formNuevoUsuario" class="btn btn-sm px-3 py-2 rounded-3 fw-semibold text-white" style="background: var(--primary);">
+                <i class="fa-solid fa-user-plus me-1"></i> Nuevo Usuario
+            </a>
+        </div>
+    </div>
+
+    <!-- MENSAJE DE ERROR O ALERTA -->
+    {% if mensaje %}
+        <div class="alert alert-danger d-flex align-items-center rounded-3 mb-4 shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+            <div>{{ mensaje }}</div>
+        </div>
+    {% endif %}
+
+    <!-- FORMULARIO COLAPSABLE (CREAR USUARIO) -->
+    <div class="collapse mb-4" id="formNuevoUsuario">
+        <div class="form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-id-card me-2"></i>Registrar Nuevo Usuario</h5>
+                <a href="#" class="btn-close" aria-label="Cerrar formulario"></a>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-user"></i> Nombres</label>
+                    <input type="text" name="nombres" class="form-control" maxlength="80" placeholder="Ej. Luis José" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-user"></i> Apellidos</label>
+                    <input type="text" name="apellidos" class="form-control" maxlength="100" placeholder="Ej. Pereira Castellar" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-at"></i> Nombre de Usuario</label>
+                    <input type="text" name="username" class="form-control" maxlength="100" placeholder="Ej. lpereira" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-envelope"></i> Correo Electrónico</label>
+                    <input type="email" name="email" class="form-control" maxlength="100" placeholder="correo@hotel.com" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-lock"></i> Contraseña</label>
+                    <input type="password" name="password" class="form-control" maxlength="150" placeholder="********" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-user-tag"></i> Rol</label>
+                    <select name="id_Rol" class="form-select" required>
+                        <option value="">Seleccione rol...</option>
+                        {% for rol in roles %}
+                            <option value="{{ rol.id }}">{{ rol.nombre|default:rol }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-toggle-on"></i> Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="1" selected>Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-image"></i> Foto del Usuario</label>
+                    <input type="file" name="imagen" class="form-control" accept="image/*">
+                </div>
+
+                <div class="col-12 text-end mt-4 pt-3 border-top">
+                    <a href="#" class="btn btn-secondary px-4 py-2 rounded-3 me-2">Cancelar</a>
+                    <button type="submit" class="btn btn-custom-primary px-4 py-2">Guardar Usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESUMEN RÁPIDO -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="usr-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Usuarios</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ total_usuarios|default:0 }}</div>
+                <small style="color: var(--text-muted);">Registrados en el sistema</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="usr-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Usuarios Activos</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">{{ usuarios_activos|default:0 }}</div>
+                <small style="color: var(--text-muted);">Con acceso habilitado</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="usr-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Usuarios Inactivos</div>
+                <div class="fs-3 fw-bold" style="color: #dc2626;">{{ usuarios_inactivos|default:0 }}</div>
+                <small style="color: var(--text-muted);">Deshabilitados temporalmente</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRO DE BÚSQUEDA -->
+    <div class="usr-card mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-semibold small mb-1" style="color: var(--text-main);">
+                    <i class="fa-solid fa-magnifying-glass me-1" style="color: #12b886;"></i>Buscar por nombre, apellido, usuario o correo
+                </label>
+                <input type="text" name="q" class="form-control" value="{{ query|default:'' }}" placeholder="Ej. Luis, lpereira o correo@hotel.com">
+            </div>
+
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn-custom-primary flex-grow-1 justify-content-center">
+                    <i class="fa-solid fa-search"></i> Filtrar
+                </button>
+                <a href="/ausuarios" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center" title="Limpiar">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- LISTADO DE USUARIOS -->
+    <div class="usr-card">
+        <div class="table-responsive">
+            <table class="table usr-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Nombre Completo</th>
+                        <th>Usuario</th>
+                        <th>Correo</th>
+                        <th>Contraseña</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr>
+                        <td>
+                            {% if u.imagen %}
+                                <img src="{{ u.imagen.url }}" alt="{{ u.username }}" class="avatar-usr">
+                            {% else %}
+                                <div class="avatar-placeholder">{{ u.nombres|slice:":1"|upper }}{{ u.apellidos|slice:":1"|upper }}</div>
+                            {% endif %}
+                        </td>
+                        <td class="fw-semibold">{{ u.nombres }} {{ u.apellidos }}</td>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.password }}</td>
+                        <td>
+                            <span class="badge bg-teal-soft px-3 py-2 rounded-pill">{{ u.id_Rol.nombre|default:u.id_Rol }}</span>
+                        </td>
+                        <td>
+                            {% if u.estado %}
+                                <span class="badge-estado activo">Activo</span>
+                            {% else %}
+                                <span class="badge-estado inactivo">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <details class="d-inline-block">
+                                    <summary class="btn btn-outline-primary btn-sm rounded-2" title="Editar usuario"><i class="fa-solid fa-pen"></i></summary>
+                                    <form method="POST" enctype="multipart/form-data" action="/ausuarios/{{ u.id }}/editar/" class="text-start p-3 border rounded bg-white" style="min-width: 280px;">
+                                        {% csrf_token %}
+                                        <label class="form-label">Nombres</label><input name="nombres" class="form-control mb-2" value="{{ u.nombres }}" required>
+                                        <label class="form-label">Apellidos</label><input name="apellidos" class="form-control mb-2" value="{{ u.apellidos }}" required>
+                                        <label class="form-label">Usuario</label><input name="username" class="form-control mb-2" maxlength="100" value="{{ u.username }}" required>
+                                        <label class="form-label">Correo</label><input type="email" name="email" class="form-control mb-2" value="{{ u.email }}" required>
+                                        <label class="form-label">Nueva contraseña (opcional)</label><input type="password" name="password" class="form-control mb-2" maxlength="150">
+                                        <label class="form-label">Rol</label><select name="id_Rol" class="form-select mb-2" required>{% for rol in roles %}<option value="{{ rol.id }}" {% if rol.id == u.id_Rol_id %}selected{% endif %}>{{ rol.nombre }}</option>{% endfor %}</select>
+                                        <label class="form-label">Estado</label><select name="estado" class="form-select mb-2"><option value="1" selected>Activo</option><option value="0">Inactivo</option></select>
+                                        <label class="form-label">Foto</label><input type="file" name="imagen" class="form-control mb-3" accept="image/*">
+                                        <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
+                                    </form>
+                                </details>
+                                <form method="POST" action="/ausuarios/{{ u.id }}/eliminar/" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-2" title="Cambiar estado / eliminar">
+                                        <i class="fa-solid fa-user-slash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4" style="color: var(--text-muted);">
+                            No hay usuarios registrados en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

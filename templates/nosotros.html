@@ -1,0 +1,205 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<style>
+    .info-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-icon-box {
+        width: 60px;
+        height: 60px;
+        background: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .section-title {
+        color: #1a202c;
+        font-weight: 800;
+        position: relative;
+        padding-bottom: 12px;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: #8b7355;
+        border-radius: 2px;
+    }
+</style>
+
+<div class="hero-info-section d-flex flex-column justify-content-center align-items-center text-center p-0">
+</div>
+
+<div class="bg-light py-5">
+    <div class="container py-4">
+
+        <div class="row align-items-center g-5 mb-5">
+            <div class="col-lg-6">
+                <h2 class="section-title mb-4">Sobre Nosotros</h2>
+                <p class="text-muted leading-relaxed">
+                    Ubicado en Mayapo, La Guajira, <strong>{{ hotel.nombre|default:"Hotel Sol de la Guajira" }}</strong> ofrece a sus huéspedes una experiencia cercana a la cultura, la serenidad y la majestuosidad natural del norte colombiano.
+                </p>
+                <p class="text-muted leading-relaxed">
+                    Combinamos la arquitectura caribeña con altos estándares de confort. Nuestras instalaciones están diseñadas para garantizar una estancia relajante, rodeada de paz, confort gastronómico y atención personalizada de primer nivel.
+                </p>
+                <div class="row g-3 mt-2">
+                    {% for tipo in tipos_habitacion|slice:":4" %}
+                        <div class="col-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-success fs-5"></i>
+                                <span class="fw-semibold text-dark">{{ tipo.nombre }}</span>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="col-6">
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="fa-solid fa-circle-check text-success fs-5"></i>
+                                <span class="fw-semibold text-dark">Habitaciones para tu estadía</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    <div class="col-6">
+                        {% if hotel and hotel.imagen %}
+                            <img src="{{ hotel.imagen.url }}" class="img-fluid rounded-4 shadow-sm w-100" style="height: 260px; object-fit: cover;" alt="{{ hotel.nombre|default:'Hotel Sol de la Guajira' }}">
+                        {% else %}
+                            <img src="{% static 'img/info_hotel.png' %}" class="img-fluid rounded-4 shadow-sm w-100" style="height: 260px; object-fit: cover;" alt="Fachada del hotel">
+                        {% endif %}
+                    </div>
+                    <div class="col-6">
+                        <img src="{% static 'img/infor_hotel.jpg' %}" class="img-fluid rounded-4 shadow-sm w-100 mt-4" style="height: 260px; object-fit: cover;" alt="Playa del Hotel">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="my-5">
+            <div class="text-center mb-5">
+                <h2 class="fw-bold text-dark mb-2">Comodidades Destacadas</h2>
+                <p class="text-muted">Servicios pensados para hacer tu estadía confortable e inolvidable</p>
+            </div>
+            <div class="row g-4">
+                {% for servicio in servicios %}
+                    <div class="col-md-4">
+                        <div class="info-card p-4 h-100 text-center">
+                            <div class="feature-icon-box mx-auto">
+                                <i class="fa-solid fa-concierge-bell"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">{{ servicio.nombre }}</h5>
+                            <p class="text-muted small mb-0">{{ servicio.descripcion|default:"Consulta este servicio con recepción." }}</p>
+                            <p class="text-success fw-bold mt-2 mb-0">${{ servicio.precio }}</p>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-md-4">
+                        <div class="info-card p-4 h-100 text-center">
+                            <div class="feature-icon-box mx-auto">
+                                <i class="fa-solid fa-concierge-bell"></i>
+                            </div>
+                            <h5 class="fw-bold text-dark">Servicios del hotel</h5>
+                            <p class="text-muted small mb-0">Consulta con recepción para conocer los servicios disponibles.</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="row g-4 mt-4">
+            <div class="col-lg-7">
+                <div class="info-card p-4 h-100">
+                    <h4 class="fw-bold text-dark mb-4"><i class="fa-solid fa-map-location-dot text-info me-2"></i>Ubicación Privilegiada</h4>
+                    <p class="text-muted small mb-4">
+                        {% if hotel and hotel.direccion %}
+                            {{ hotel.direccion }}, Mayapo, La Guajira, Colombia.
+                        {% else %}
+                            Sector costero de Mayapo, La Guajira, Colombia.
+                        {% endif %}
+                    </p>
+                    <div style="height: 320px; border-radius: 12px; overflow: hidden;">
+                        <iframe 
+                            width="100%" 
+                            height="100%" 
+                            style="border:0;" 
+                            allowfullscreen="" 
+                            loading="lazy" 
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3911.9793138382754!2d-72.7686504250554!3d11.758838388484172!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8ef4c4983617be31%3A0x808269ec264db803!2sMayapo%2C%20La%20Guajira%2C%20Colombia!5e0!3m2!1ses!2sco!4v1710000000000!5m2!1ses!2sco">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="info-card p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h4 class="fw-bold text-dark mb-4"><i class="fa-solid fa-clock text-warning me-2"></i>Información Útil</h4>
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-3 d-flex align-items-start gap-3">
+                                <i class="fa-solid fa-right-to-bracket text-success fs-5 mt-1"></i>
+                                <div>
+                                    <strong>Check-in:</strong>
+                                    <span class="d-block text-muted small">A partir de las 3:00 PM</span>
+                                </div>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start gap-3">
+                                <i class="fa-solid fa-right-from-bracket text-danger fs-5 mt-1"></i>
+                                <div>
+                                    <strong>Check-out:</strong>
+                                    <span class="d-block text-muted small">Hasta las 12:00 PM</span>
+                                </div>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start gap-3">
+                                <i class="fa-solid fa-paw text-primary fs-5 mt-1"></i>
+                                <div>
+                                    <strong>Política Pet-Friendly:</strong>
+                                    <span class="d-block text-muted small">Mascotas pequeñas son bienvenidas en zonas designadas.</span>
+                                </div>
+                            </li>
+                            <li class="mb-3 d-flex align-items-start gap-3">
+                                <i class="fa-solid fa-phone text-info fs-5 mt-1"></i>
+                                <div>
+                                    <strong>Contacto Directo:</strong>
+                                    {% if hotel and hotel.telefono %}
+                                        <a class="d-block text-muted small" href="tel:{{ hotel.telefono }}">{{ hotel.telefono }}</a>
+                                    {% else %}
+                                        <span class="d-block text-muted small">Atención en recepción; teléfono no registrado.</span>
+                                    {% endif %}
+                                    {% if hotel and hotel.email %}
+                                        <a class="d-block text-muted small" href="mailto:{{ hotel.email }}">{{ hotel.email }}</a>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="pt-3 border-top text-center">
+                        <a href="/lhabitaciones" class="btn btn-warning w-100 fw-bold py-2 text-white">Ver Habitaciones Disponibles</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% include 'inc/footer.html' %}

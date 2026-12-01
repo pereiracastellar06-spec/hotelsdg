@@ -1,0 +1,467 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --subcard-bg: rgba(248, 250, 252, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --subcard-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .pagos-wrapper {
+        max-width: 1080px;
+        margin: 0 auto;
+    }
+
+    .pagos-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--card-border);
+    }
+
+    .pagos-header {
+        background: var(--navy-header);
+        color: #ffffff;
+        padding: 1.3rem 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 3px solid var(--primary);
+    }
+
+    .pagos-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(18, 184, 134, 0.2);
+        color: #12b886;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.55rem;
+        flex-shrink: 0;
+    }
+
+    .section-bar {
+        background: var(--navy-header);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.96rem;
+        padding: 0.7rem 1.15rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 1rem;
+    }
+
+    .section-bar i {
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    .panel-box {
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 1.25rem;
+        background-color: var(--subcard-bg);
+    }
+
+    .form-label-pago {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.88rem;
+        margin-bottom: 0.35rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .form-label-pago i {
+        color: var(--primary);
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.94rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .btn-buscar-pago {
+        background: var(--navy-header);
+        color: #ffffff;
+        border: none;
+        border-radius: 0 12px 12px 0;
+        padding: 0 1rem;
+        font-weight: 600;
+    }
+
+    .btn-buscar-pago:hover {
+        background: var(--primary);
+        color: #ffffff;
+    }
+
+    .btn-limpiar-pago {
+        background: transparent;
+        color: var(--text-main);
+        border: 1.5px solid var(--card-border);
+        border-radius: 12px;
+        padding: 0.72rem 1.4rem;
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-limpiar-pago:hover {
+        background: rgba(100, 116, 139, 0.12);
+        color: var(--text-main);
+    }
+
+    .btn-registrar-pago {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.75rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-registrar-pago:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .resumen-img {
+        width: 100%;
+        height: 175px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 1px solid var(--card-border);
+        margin-bottom: 1rem;
+    }
+
+    .resumen-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.45rem 0;
+        border-bottom: 1px solid var(--card-border);
+        font-size: 0.92rem;
+    }
+
+    .resumen-row:last-child {
+        border-bottom: none;
+    }
+
+    .resumen-key {
+        color: var(--text-muted);
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .resumen-key i {
+        color: var(--primary);
+    }
+
+    .resumen-val {
+        color: var(--text-main);
+        font-weight: 700;
+    }
+
+    .total-estadia-box {
+        background: rgba(18, 184, 134, 0.12);
+        border: 1px solid rgba(18, 184, 134, 0.35);
+        border-radius: 14px;
+        padding: 0.85rem 1rem;
+        text-align: center;
+        margin-top: 1rem;
+    }
+
+    .saldo-pendiente-box {
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.4);
+        border-radius: 14px;
+        padding: 0.85rem 1rem;
+        margin-top: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .saldo-check-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--primary-gradient);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.05rem;
+        flex-shrink: 0;
+    }
+</style>
+
+<div class="container py-4 pagos-wrapper">
+    <div class="pagos-card">
+
+        <!-- CABECERA -->
+        <div class="pagos-header">
+            <div class="pagos-header-icon">
+                <i class="bi bi-credit-card-2-front-fill"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-0">Registro de Pagos</h3>
+                <div class="small text-white-50">Registre los pagos de sus reservas y estadías</div>
+            </div>
+        </div>
+
+        <div class="p-4">
+
+            {% if mensaje %}
+                <div class="alert alert-success rounded-3 mb-3">{{ mensaje }}</div>
+            {% endif %}
+            {% if error %}
+                <div class="alert alert-danger rounded-3 mb-3">{{ error }}</div>
+            {% endif %}
+
+            <div class="row g-4">
+
+                <!-- COLUMNA IZQUIERDA: DATOS DEL PAGO -->
+                <div class="col-lg-7">
+                    <div class="section-bar">
+                        <i class="bi bi-credit-card"></i>
+                        <span>Datos del Pago</span>
+                    </div>
+
+                    <div class="panel-box">
+
+                        <!-- BUSCAR RESERVA POR GET (SIN JAVASCRIPT) -->
+                        <form method="GET" class="mb-3">
+                            <label class="form-label-pago">
+                                <i class="bi bi-person-fill"></i> Huésped / Reserva:
+                            </label>
+                            <div class="input-group">
+                                <select name="reserva_id" class="form-select" style="border-radius: 12px 0 0 12px;">
+                                    <option value="">Seleccione o busque una reserva...</option>
+                                    {% for res in reservas %}
+                                        <option value="{{ res.id }}" {% if reserva and reserva.id == res.id %}selected{% endif %}>
+                                            {{ res.codigo }} — {{ res.id_Huesped.nombres }} {{ res.id_Huesped.apellidos }} ({{ res.id_Habitacion.id_Hotel.nombre }}, Hab. #{{ res.id_Habitacion.numero }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" class="btn-buscar-pago" title="Cargar reserva" aria-label="Cargar reserva seleccionada">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                            <small class="text-muted">Seleccione la reserva y cárguela para actualizar los datos.</small>
+                        </form>
+
+                        <!-- FORMULARIO POST PARA REGISTRAR PAGO -->
+                        <form method="POST">
+                            {% csrf_token %}
+                            <input type="hidden" name="reserva_id" value="{{ reserva.id|default:'' }}">
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label-pago">
+                                        <i class="bi bi-calendar-check"></i> Reserva N°:
+                                    </label>
+                                    <input type="text" name="txtCodigoReserva" class="form-control"
+                                           value="{% if reserva %}{{ reserva.codigo }}{% endif %}" readonly>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-pago">
+                                        <i class="bi bi-door-open"></i> Habitación:
+                                    </label>
+                                    <input type="text" class="form-control"
+                                           value="{% if reserva %}#{{ reserva.id_Habitacion.numero }}{% if reserva.id_Habitacion.id_Tipo_habitacion %} - {{ reserva.id_Habitacion.id_Tipo_habitacion.nombre }}{% endif %}{% endif %}" readonly>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-pago">
+                                        <i class="bi bi-currency-dollar"></i> Monto a Pagar:
+                                    </label>
+                                    <input type="number" step="0.01" name="txtMontoPago" class="form-control"
+                                           value="{% if reserva %}{{ reserva.monto_total }}{% endif %}" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label-pago">
+                                        <i class="bi bi-calendar3"></i> Fecha del Pago:
+                                    </label>
+                                    <input type="date" name="txtFechaPago" class="form-control"
+                                           value="{{ fecha_hoy|date:'Y-m-d' }}" required>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label-pago">
+                                        <i class="bi bi-wallet2"></i> Método de Pago:
+                                    </label>
+                                    <select name="cboMetodoPago" class="form-select" required>
+                                        <option value="Tarjeta de Crédito" selected>Tarjeta de Crédito</option>
+                                        <option value="Tarjeta Débito">Tarjeta Débito</option>
+                                        <option value="Efectivo">Efectivo</option>
+                                        <option value="Transferencia / PSE">Transferencia / PSE</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label-pago">
+                                        <i class="bi bi-receipt"></i> Referencia / Comprobante:
+                                    </label>
+                                    <input type="text" name="txtReferencia" class="form-control"
+                                           placeholder="Ingrese el número de comprobante">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label-pago">
+                                        <i class="bi bi-chat-left-text"></i> Observaciones (Opcional):
+                                    </label>
+                                    <textarea name="txtObservaciones" rows="3" class="form-control"
+                                              placeholder="Escriba una observación..."></textarea>
+                                </div>
+
+                                <div class="col-12 pt-2">
+                                    <div class="row g-2">
+                                        <div class="col-sm-5">
+                                            <a href="/pagos" class="btn-limpiar-pago w-100">
+                                                <i class="bi bi-arrow-clockwise"></i> Limpiar
+                                            </a>
+                                        </div>
+                                        <div class="col-sm-7">
+                                            <button type="submit" class="btn-registrar-pago w-100" {% if not reserva %}disabled{% endif %}>
+                                                <i class="bi bi-save"></i> Registrar Pago
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: RESUMEN DE LA RESERVA -->
+                <div class="col-lg-5">
+                    <div class="section-bar">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span>Resumen de la Reserva</span>
+                    </div>
+
+                    <div class="panel-box">
+                        {% if reserva and reserva.id_Habitacion.imagen %}
+                            <img src="{% static 'img/' %}{{ reserva.id_Habitacion.imagen }}"
+                                 class="resumen-img" alt="Habitación {{ reserva.id_Habitacion.numero }}">
+                        {% else %}
+                            <div class="resumen-img d-flex align-items-center justify-content-center text-muted bg-light"
+                                 role="img" aria-label="Imagen de habitación no disponible">
+                                <i class="bi bi-image fs-2"></i>
+                            </div>
+                        {% endif %}
+
+                        <div class="resumen-row">
+                            <span class="resumen-key"><i class="bi bi-person-fill"></i> Huésped:</span>
+                            <span class="resumen-val">
+                                {% if reserva %}{{ reserva.id_Huesped.nombres }} {{ reserva.id_Huesped.apellidos }}{% else %}Seleccione una reserva{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="resumen-row">
+                            <span class="resumen-key"><i class="bi bi-door-open-fill"></i> Habitación:</span>
+                            <span class="resumen-val">
+                                {% if reserva %}#{{ reserva.id_Habitacion.numero }}{% if reserva.id_Habitacion.id_Tipo_habitacion %} - {{ reserva.id_Habitacion.id_Tipo_habitacion.nombre }}{% endif %}{% else %}Seleccione una reserva{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="resumen-row">
+                            <span class="resumen-key"><i class="bi bi-calendar-event"></i> Entrada:</span>
+                            <span class="resumen-val">
+                                {% if reserva %}{{ reserva.fecha_checkin|date:"d/m/Y" }}{% else %}—{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="resumen-row">
+                            <span class="resumen-key"><i class="bi bi-calendar-check"></i> Salida:</span>
+                            <span class="resumen-val">
+                                {% if reserva %}{{ reserva.fecha_checkout|date:"d/m/Y" }}{% else %}—{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="total-estadia-box">
+                            <div class="small fw-semibold" style="color: var(--text-muted);">Total de la Estadía:</div>
+                            <div class="fs-4 fw-bold" style="color: var(--text-main);">
+                                {% if reserva %}$ {{ total_estadia }}{% else %}Seleccione una reserva{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="saldo-pendiente-box">
+                            <span class="saldo-check-icon">
+                                <i class="bi bi-check-lg"></i>
+                            </span>
+                            <div>
+                                <div class="small fw-semibold" style="color: #099268;">Saldo Pendiente:</div>
+                                <div class="fs-5 fw-bold" style="color: #099268;">
+                                    $ {{ saldo_pendiente|default:"0" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

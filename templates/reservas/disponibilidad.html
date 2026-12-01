@@ -1,0 +1,92 @@
+{% extends 'base_recepcion.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fa-solid fa-calendar-check me-2"></i>Consulta de Disponibilidad</h5>
+        </div>
+        <div class="card-body">
+            {% if mensaje %}
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>{{ mensaje }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+
+            <form method="GET" action="/disponibilidad" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label for="txtFec_in" class="form-label fw-bold">Fecha Check-in *</label>
+                    <input type="date" class="form-control" id="txtFec_in" name="txtFec_in" value="{{ fecha_in|default:'' }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label for="txtFec_out" class="form-label fw-bold">Fecha Check-out *</label>
+                    <input type="date" class="form-control" id="txtFec_out" name="txtFec_out" value="{{ fecha_out|default:'' }}" required>
+                </div>
+                <div class="col-md-3">
+                    <label for="cboTip" class="form-label fw-bold">Tipo de Habitación</label>
+                    <select class="form-select" id="cboTip" name="cboTip">
+                        <option value="">Todos los tipos</option>
+                        {% for t in tipos %}
+                            <option value="{{ t.id }}" {% if tipo_seleccionado == t.id|stringformat:"s" %}selected{% endif %}>
+                                {{ t.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="txtCap" class="form-label fw-bold">Huéspedes</label>
+                    <input type="number" class="form-control" id="txtCap" name="txtCap" min="1" max="10" value="{{ capacidad|default:'' }}" placeholder="Ej. 2">
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-primary" title="Buscar">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if habitaciones is not None %}
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white">
+                <h6 class="mb-0 text-secondary">
+                    Resultados encontrados: <span class="badge bg-success">{{ habitaciones.count }} disponibles</span>
+                </h6>
+            </div>
+            <div class="card-body">
+                {% if habitaciones %}
+                    <div class="row g-3">
+                        {% for hab in habitaciones %}
+                            <div class="col-md-4 col-lg-3">
+                                <div class="card h-100 border-success shadow-sm">
+                                    <div class="card-header bg-success text-white d-flex justify-content-between">
+                                        <strong>Habitación #{{ hab.numero }}</strong>
+                                        <span>Piso {{ hab.piso }}</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="mb-1"><strong>Hotel:</strong> {{ hab.id_Hotel.nombre }}</p>
+                                        <p class="mb-1"><strong>Tipo:</strong> {{ hab.id_Tipo_habitacion.nombre }}</p>
+                                        <p class="mb-1"><strong>Capacidad:</strong> {{ hab.capacidad }} personas</p>
+                                        <p class="mb-2 text-primary fw-bold fs-5">${{ hab.precio }} / noche</p>
+                                    </div>
+                                    <div class="card-footer bg-transparent border-0 d-grid">
+                                        <a href="/creservas?hab={{ hab.id }}&in={{ fecha_in }}&out={{ fecha_out }}" class="btn btn-outline-success btn-sm">
+                                            <i class="fa-solid fa-plus me-1"></i>Reservar ahora
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fa-solid fa-bed fa-2x mb-2"></i>
+                        <p class="mb-0">No hay habitaciones disponibles que coincidan con esos criterios.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

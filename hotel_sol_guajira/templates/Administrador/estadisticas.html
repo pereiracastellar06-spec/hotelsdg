@@ -1,0 +1,202 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --subcard-bg: rgba(248, 250, 252, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --subcard-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .est-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .est-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .est-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        border-color: var(--primary);
+    }
+
+    .est-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .barra-item {
+        background: var(--subcard-bg);
+        border: 1px solid var(--card-border);
+        border-radius: 14px;
+        padding: 0.95rem 1.1rem;
+        margin-bottom: 0.85rem;
+    }
+
+    .barra-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="est-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Estadísticas</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-chart-pie me-2" style="color: #12b886;"></i>Estadísticas del Hotel</h2>
+            <p class="text-white-50 mb-0">Distribución comparativa de reservas, ingresos y tipos de habitación</p>
+        </div>
+    </div>
+
+    <!-- TARJETAS COMPARATIVAS -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="est-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Reservas</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ total_reservas|default:0 }}</div>
+                <small style="color: var(--text-muted);">Base de cálculo estadístico</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="est-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Ingreso Promedio / Reserva</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">${{ ingreso_promedio|default:0 }}</div>
+                <small style="color: var(--text-muted);">Reservas no canceladas</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="est-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Tasa de Cancelación</div>
+                <div class="fs-3 fw-bold" style="color: #dc2626;">{{ tasa_cancelacion|default:0 }}%</div>
+                <small style="color: var(--text-muted);">{{ reservas_canceladas|default:0 }} canceladas</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="est-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Huéspedes</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ total_huespedes|default:0 }}</div>
+                <small style="color: var(--text-muted);">Registrados en el sistema</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANELES ESTADÍSTICOS -->
+    <div class="row g-4">
+        <!-- DISTRIBUCIÓN POR ESTADO DE RESERVA -->
+        <div class="col-lg-6">
+            <div class="est-card">
+                <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+                    <i class="fa-solid fa-bars-progress me-2" style="color: #12b886;"></i>Reservas por Estado
+                </h5>
+
+                <div class="barra-item">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: var(--text-main);">
+                        <span>Confirmadas</span>
+                        <span>{{ reservas_activas|default:0 }} ({{ pct_activas|default:0 }}%)</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 999px;">
+                        <div class="progress-bar" style="width: {{ pct_activas|default:0 }}%; background: var(--primary-gradient);"></div>
+                    </div>
+                </div>
+
+                <div class="barra-item">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: var(--text-main);">
+                        <span>Pendientes</span>
+                        <span>{{ reservas_pendientes|default:0 }} ({{ pct_pendientes|default:0 }}%)</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 999px;">
+                        <div class="progress-bar bg-warning" style="width: {{ pct_pendientes|default:0 }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="barra-item">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: var(--text-main);">
+                        <span>Canceladas</span>
+                        <span>{{ reservas_canceladas|default:0 }} ({{ tasa_cancelacion|default:0 }}%)</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 999px;">
+                        <div class="progress-bar bg-danger" style="width: {{ tasa_cancelacion|default:0 }}%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DISTRIBUCIÓN POR TIPO DE HABITACIÓN -->
+        <div class="col-lg-6">
+            <div class="est-card">
+                <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+                    <i class="fa-solid fa-bed me-2" style="color: #12b886;"></i>Habitaciones por Categoría
+                </h5>
+
+                {% for item in estadisticas_tipos %}
+                <div class="barra-item">
+                    <div class="d-flex justify-content-between small fw-semibold mb-1" style="color: var(--text-main);">
+                        <span>{{ item.nombre }}</span>
+                        <span>{{ item.cantidad }} ({{ item.porcentaje }}%)</span>
+                    </div>
+                    <div class="progress" style="height: 8px; border-radius: 999px;">
+                        <div class="progress-bar" style="width: {{ item.porcentaje }}%; background: var(--primary-gradient);"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-4 small" style="color: var(--text-muted);">
+                    0 tipos de habitación o habitaciones registradas.
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

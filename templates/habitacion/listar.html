@@ -1,0 +1,197 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<style>
+    .hero-section {
+        min-height: 100vh;
+        background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5)), 
+                    url("{% static 'img/fondo_hotel.png' %}") no-repeat center center/cover;
+        background-attachment: fixed;
+        position: relative;
+    }
+
+    .catalog-container {
+        max-width: 95%;
+        margin: 0 auto;
+    }
+
+    .hotel-list-card {
+        background: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.12);
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: transform 0.2s ease;
+    }
+
+    .hotel-list-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .hotel-img-wrapper {
+        position: relative;
+        width: 100%;
+        height: 240px;
+        background-color: #e9ecef;
+        overflow: hidden;
+    }
+
+    .hotel-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 73%
+    }
+
+    .hotel-content {
+        padding: 24px;
+    }
+
+    .hotel-footer {
+        padding: 16px 24px;
+        background-color: #fafafa;
+        border-top: 1px solid #f0f0f0;
+    }
+
+    .btn-reserve {
+        background-color: #f59e0b;
+        color: #ffffff;
+        font-weight: 700;
+        border: none;
+        transition: background-color 0.2s ease;
+    }
+
+    .btn-reserve:hover {
+        background-color: #d97706;
+        color: #ffffff;
+    }
+</style>
+
+<div class="hero-section d-flex flex-column p-0">
+    <div class="container py-5 catalog-container" style="margin-top: 100px;">
+        <div class="text-center text-white mb-5">
+            <h1 class="fw-bold display-5">Habitaciones</h1>
+            <p class="lead opacity-75">Descansa, vive y disfruta con la mejor vista al mar Caribe</p>
+        </div>
+
+        <div class="row g-4">
+            {% for hab in habitaciones %}
+            <div class="col-lg-6 col-md-12">
+                <div class="hotel-list-card d-flex flex-column h-100 justify-content-between">
+                    <div>
+                        <div class="hotel-img-wrapper">
+                            {% if hab.imagen %}
+                                <img src="{% static 'img/' %}{{ hab.imagen }}" class="hotel-img" alt="Habitación {{ hab.numero }}">
+                            {% else %}
+                                <div class="hotel-img d-flex align-items-center justify-content-center text-muted bg-light">
+                                    <i class="fa-solid fa-image fa-2x"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="hotel-content">
+                            <div class="small text-muted mb-1">{{ hab.id_Hotel.nombre }}</div>
+                            <div class="d-flex align-items-center justify-content-between mb-2">
+                                <h4 class="fw-bold text-dark mb-0">Habitación #{{ hab.numero }}</h4>
+                                {% if hab.estado %}
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 fs-6">Disponible</span>
+                                {% elif hab.id in habitaciones_en_limpieza_ids %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 fs-6">En Limpieza</span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 fs-6">No disponible</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="text-warning small mb-3">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                                <span class="text-muted ms-1">(4.5) · Excelente categoría</span>
+                            </div>
+
+                            <div class="row g-2 text-muted small mb-3">
+                                <div class="col-6">
+                                    <i class="fa-solid fa-layer-group me-1 text-secondary"></i> <strong>Tipo:</strong> {{ hab.id_Tipo_habitacion.nombre }}
+                                </div>
+                                <div class="col-6">
+                                    <i class="fa-solid fa-building me-1 text-secondary"></i> <strong>Piso:</strong> {{ hab.piso }}
+                                </div>
+                                <div class="col-6">
+                                    <i class="fa-solid fa-user-group me-1 text-secondary"></i> <strong>Capacidad:</strong> {{ hab.capacidad }} personas
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="hotel-footer d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small d-block">Precio por noche</span>
+                            <h4 class="fw-bold text-success mb-0">${{ hab.precio }}</h4>
+                        </div>
+                        {% if hab.estado %}
+                            <button
+                                type="button"
+                                class="btn btn-reserve px-4 fw-bold"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#infoReservaHab{{ hab.id }}"
+                                aria-expanded="false"
+                                aria-controls="infoReservaHab{{ hab.id }}">
+                                Reservar
+                            </button>
+                        {% endif %}
+                    </div>
+
+                    {% if hab.estado %}
+                        <div class="collapse px-4 pb-4" id="infoReservaHab{{ hab.id }}">
+                            <div class="border rounded-3 p-3 bg-light">
+                                <h5 class="fw-bold text-dark mb-3">Información de la habitación</h5>
+                                <div class="row g-2 small text-dark">
+                                    <div class="col-sm-6"><strong>Número:</strong> #{{ hab.numero }}</div>
+                                    <div class="col-sm-6"><strong>Hotel:</strong> {{ hab.id_Hotel.nombre }}</div>
+                                    <div class="col-sm-6"><strong>Tipo:</strong> {{ hab.id_Tipo_habitacion.nombre }}</div>
+                                    <div class="col-sm-6"><strong>Piso:</strong> {{ hab.piso }}</div>
+                                    <div class="col-sm-6"><strong>Capacidad:</strong> {{ hab.capacidad }} personas</div>
+                                    <div class="col-sm-6"><strong>Precio por noche:</strong> ${{ hab.precio }}</div>
+                                    <div class="col-sm-6">
+                                        <strong>Estado:</strong>
+                                        <span class="badge bg-success">Disponible</span>
+                                    </div>
+                                </div>
+                                <div class="small text-dark mt-3">
+                                    <strong>Descripción:</strong>
+                                    {{ hab.id_Tipo_habitacion.descripcion|default:"No hay descripción registrada." }}
+                                </div>
+                                <div class="alert alert-info mb-0 mt-3 small">
+                                    Para reservar, comunícate con el hotel y un recepcionista registrará tu solicitud.
+                                    {% if hotel_contacto and hotel_contacto.telefono %}
+                                        <div class="mt-2">
+                                            <strong>Teléfono del Hotel Sol de la Guajira:</strong>
+                                            <a href="tel:{{ hotel_contacto.telefono }}">{{ hotel_contacto.telefono }}</a>
+                                        </div>
+                                    {% else %}
+                                        <div class="mt-2">
+                                            El teléfono del Hotel Sol de la Guajira aún no está registrado.
+                                            Comunícate con recepción para solicitar el contacto.
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert text-center py-4 bg-white bg-opacity-75 shadow-sm" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation mb-2 fa-2x text-warning"></i>
+                    <p class="mb-0 text-dark">No hay habitaciones registradas en el sistema todavía.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% include 'inc/footer.html' %}

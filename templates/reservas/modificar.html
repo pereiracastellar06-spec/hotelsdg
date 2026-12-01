@@ -1,0 +1,118 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card form-card p-4 p-md-5 bg-white shadow-lg" style="border-radius: 20px;">
+                <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary fs-4 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        ✏️
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">Actualizar Reserva</h3>
+                        <p class="text-muted small mb-0">Modifica los datos de la reserva <strong>{{ reserva.codigo }}</strong>.</p>
+                    </div>
+                </div>
+
+                {% if error %}
+                    <div class="alert alert-danger small py-2 mb-3" role="alert">{{ error }}</div>
+                {% endif %}
+
+                {% if reserva.estado == 'Cancelada' %}
+                    <div class="alert alert-warning small py-2 mb-3">
+                        Esta reserva está <strong>Cancelada</strong>. Al guardar los cambios pasará automáticamente a <strong>Pendiente</strong>.
+                    </div>
+                {% endif %}
+
+                <form method="POST" class="row g-3">
+                    {% csrf_token %}
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-qr-code"></i> Código de Reserva</label>
+                        <input type="text" name="codigo" value="{{ reserva.codigo }}" class="form-control" placeholder="Ej. RES-001" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-calendar-plus"></i> Fecha de Registro</label>
+                        <input type="date" name="fecha" value="{{ reserva.fecha|date:'Y-m-d' }}" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-person"></i> Huésped</label>
+                        <select name="id_Huesped" class="form-select" required>
+                            {% for h in huespedes %}
+                                <option value="{{ h.id }}" {% if reserva.id_Huesped_id == h.id %}selected{% endif %}>
+                                    {{ h.nombres }} {{ h.apellidos }} - {{ h.identificacion }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-door-open"></i> Habitación</label>
+                        <select name="id_Habitacion" class="form-select" required>
+                            {% for hab in habitaciones %}
+                                <option value="{{ hab.id }}" {% if reserva.id_Habitacion_id == hab.id %}selected{% endif %}>
+                                    Habitación #{{ hab.numero }} — {{ hab.id_Hotel.nombre }} (Capacidad: {{ hab.capacidad }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-calendar-event"></i> Fecha Check-in</label>
+                        <input type="date" name="fecha_checkin" value="{{ reserva.fecha_checkin|date:'Y-m-d' }}" class="form-control" min="{{ fecha_minima }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-calendar-event-fill"></i> Fecha Check-out</label>
+                        <input type="date" name="fecha_checkout" value="{{ reserva.fecha_checkout|date:'Y-m-d' }}" class="form-control" min="{{ fecha_minima }}" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-people"></i> Cantidad de Personas</label>
+                        <input type="number" name="cantidad_personas" value="{{ reserva.cantidad_personas }}" min="1" max="6" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-tags"></i> Promoción</label>
+                        <select name="id_Promocion" class="form-select">
+                            <option value="">Sin promoción</option>
+                            {% for p in promociones %}
+                                <option value="{{ p.id }}" {% if reserva.id_Promocion_id == p.id %}selected{% endif %}>
+                                    {{ p.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-currency-dollar"></i> Monto Total (COP)</label>
+                        <input type="number" step="0.01" name="monto_total" value="{{ reserva.monto_total|stringformat:'.2f' }}" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-toggle-on"></i> Estado</label>
+                        <select name="estado" class="form-select" required>
+                            <option value="Pendiente" {% if reserva.estado == "Pendiente" %}selected{% endif %}>Pendiente</option>
+                            <option value="Confirmada" {% if reserva.estado == "Confirmada" %}selected{% endif %}>Confirmada</option>
+                            <option value="Cancelada" {% if reserva.estado == "Cancelada" %}selected{% endif %}>Cancelada</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-4">
+                        <a href="/creservas" class="btn btn-secondary px-4 py-2 fw-semibold rounded-3">
+                            Volver
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-bold rounded-3 shadow-sm" style="background-color: #12b886; border: none;">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

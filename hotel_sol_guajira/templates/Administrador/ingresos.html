@@ -1,0 +1,284 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --subcard-bg: rgba(248, 250, 252, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --subcard-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .ing-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .ing-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .ing-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .form-label-ing {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.85rem;
+        margin-bottom: 0.35rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-label-ing i {
+        color: var(--primary);
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.92rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .btn-filtrar-ing {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.68rem 1.35rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-filtrar-ing:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .ing-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    .ing-table td {
+        padding: 0.9rem 1rem;
+        color: var(--text-main);
+        font-size: 0.92rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .badge-metodo {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="ing-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Ingresos</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-sack-dollar me-2" style="color: #12b886;"></i>Gestión de Ingresos</h2>
+            <p class="text-white-50 mb-0">Control financiero de pagos, reservas y recaudo del hotel</p>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE RESUMEN FINANCIERO -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="ing-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Ingresos Totales</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">${{ ingresos_totales|default:0 }}</div>
+                <small style="color: var(--text-muted);">Total recaudado según registros</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="ing-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Ingresos Filtrados</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">${{ ingresos_filtrados|default:0 }}</div>
+                <small style="color: var(--text-muted);">Suma de los registros mostrados</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="ing-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Transacciones Registradas</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ cantidad_pagos|default:0 }}</div>
+                <small style="color: var(--text-muted);">Movimientos en el rango actual</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTROS POR GET (SIN JAVASCRIPT) -->
+    <div class="ing-card mb-4">
+        <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+            <i class="fa-solid fa-filter me-2" style="color: #12b886;"></i>Filtrar Ingresos
+        </h5>
+
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label-ing"><i class="fa-solid fa-wallet"></i> Método de Pago</label>
+                <select name="metodo" class="form-select">
+                    <option value="">Todos los métodos</option>
+                    <option value="Efectivo" {% if metodo_filtro == 'Efectivo' %}selected{% endif %}>Efectivo</option>
+                    <option value="Transferencia" {% if metodo_filtro == 'Transferencia' %}selected{% endif %}>Transferencia</option>
+                    <option value="Tarjeta" {% if metodo_filtro == 'Tarjeta' %}selected{% endif %}>Tarjeta</option>
+                    <option value="PSE / Nequi" {% if metodo_filtro == 'PSE / Nequi' %}selected{% endif %}>PSE / Nequi</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label-ing"><i class="fa-solid fa-calendar-day"></i> Desde</label>
+                <input type="date" name="fecha_inicio" class="form-control" value="{{ fecha_inicio|default:'' }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label-ing"><i class="fa-solid fa-calendar-check"></i> Hasta</label>
+                <input type="date" name="fecha_fin" class="form-control" value="{{ fecha_fin|default:'' }}">
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-filtrar-ing flex-grow-1 justify-content-center">
+                    <i class="fa-solid fa-magnifying-glass"></i> Filtrar
+                </button>
+                <a href="/ingresos" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center" title="Limpiar">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLA DE INGRESOS / PAGOS -->
+    <div class="ing-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--text-main);">
+                <i class="fa-solid fa-receipt me-2" style="color: #12b886;"></i>Detalle de Movimientos
+            </h5>
+            <span class="badge bg-teal-soft px-3 py-2 rounded-pill">{{ cantidad_pagos|default:0 }} registros</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table ing-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Reserva / Código</th>
+                        <th>Huésped</th>
+                        <th>Fecha</th>
+                        <th>Método de Pago</th>
+                        <th>Referencia</th>
+                        <th class="text-end">Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pagos %}
+                    <tr>
+                        <td class="fw-bold" style="color: #099268;">
+                            {{ p.id_Reserva.codigo|default:"-" }}
+                        </td>
+                        <td>
+                            {% if p.id_Reserva and p.id_Reserva.id_Huesped %}
+                                <div class="fw-semibold">{{ p.id_Reserva.id_Huesped.nombres }} {{ p.id_Reserva.id_Huesped.apellidos }}</div>
+                            {% else %}
+                                <span style="color: var(--text-muted);">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                        <td>
+                            <span class="badge-metodo">{{ p.metodo|default:"-" }}</span>
+                        </td>
+                        <td>{{ p.num_recibo|default:"-" }}</td>
+                        <td class="text-end fw-bold">${{ p.monto|default:0 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4" style="color: var(--text-muted);">
+                            No hay ingresos registrados en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

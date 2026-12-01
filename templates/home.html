@@ -1,0 +1,118 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<style>
+    .hero-section {
+        min-height: 100vh;
+        background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.5)), 
+                    url("{% static 'img/fondo_hotel.png' %}") no-repeat center center/cover;
+        background-attachment: fixed;
+        position: relative;
+    }
+
+    .custom-navbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 10;
+        background: rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(4px);
+    }
+
+    .nav-link-custom {
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .nav-link-custom:hover {
+        color: #17a2b8;
+    }
+
+    .btn-login-header {
+        background-color: #8b7355;
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 10px 24px;
+        border: none;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-login-header:hover {
+        background-color: #6e5a42;
+        color: #ffffff;
+    }
+
+    .location-btn {
+        background-color: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: #ffffff;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .location-btn:hover {
+        background-color: rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+    }
+</style>
+
+<div class="hero-section d-flex flex-column justify-content-between p-0">
+    <div class="container-fluid px-4 px-md-5 pb-5 mt-auto">
+        <div class="row w-100 mx-0">
+            <div class="col-12 col-md-8 col-lg-6">
+                
+                <button type="button" class="d-inline-flex align-items-center rounded-pill px-3 py-1 mb-3 location-btn border-0" data-bs-toggle="modal" data-bs-target="#mapModal">
+                    <i class="bi bi-geo-alt-fill text-info me-2"></i>
+                    <span class="small fw-semibold">Mayapo, La Guajira, Colombia</span>
+                </button>
+
+                <h1 class="display-4 fw-bold lh-sm text-white mb-2" style="text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.7);">
+                    Donde el desierto<br>abraza el mar Caribe
+                </h1>
+
+                <p class="lead text-light mb-0" style="text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.7);">
+                    Sistema de gestión integral para brindar experiencias inolvidables.
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="modal fade" id="mapModal" tabindex="-1" aria-labelledby="mapModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 16px; overflow: hidden;">
+            <div class="modal-header bg-dark text-white border-0 py-3">
+                <h5 class="modal-title fw-bold" id="mapModalLabel">
+                    <i class="bi bi-geo-alt-fill text-info me-2"></i>Ubicación - Hotel Sol de la Guajira
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0" style="height: 450px;">
+                <iframe 
+                    width="100%" 
+                    height="100%" 
+                    style="border:0;" 
+                    allowfullscreen="" 
+                    loading="lazy" 
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15647.47291124564!2d-72.5832047!3d11.8341675!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e5f32a74c3d42fb%3A0xbcf04b7899bcae72!2sPlaya%20Mayapo!5e0!3m2!1ses!2sco!4v1710000000000!5m2!1ses!2sco">
+                </iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% include 'inc/footer.html' %}

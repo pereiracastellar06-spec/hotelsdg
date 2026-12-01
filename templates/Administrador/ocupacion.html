@@ -1,0 +1,254 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --subcard-bg: rgba(248, 250, 252, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --subcard-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .ocu-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .ocu-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .ocu-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.92rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .ocu-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    .ocu-table td {
+        padding: 0.9rem 1rem;
+        color: var(--text-main);
+        font-size: 0.92rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .badge-ocu {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-ocu.disponible {
+        background: rgba(16, 185, 129, 0.14);
+        color: #099268;
+    }
+
+    .badge-ocu.ocupada {
+        background: rgba(239, 68, 68, 0.14);
+        color: #dc2626;
+    }
+
+    .badge-ocu.limpieza {
+        background: rgba(245, 158, 11, 0.16);
+        color: #b45309;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="ocu-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Ocupación</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-bed-pulse me-2" style="color: #12b886;"></i>Control de Ocupación</h2>
+            <p class="text-white-50 mb-0">Estado en tiempo real de habitaciones, disponibilidad y capacidad</p>
+        </div>
+    </div>
+
+    <!-- TARJETAS DE OCUPACIÓN -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="ocu-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Porcentaje de Ocupación</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ porcentaje_ocupacion|default:0 }}%</div>
+                <div class="progress mt-2 mb-2" style="height: 6px; border-radius: 999px;">
+                    <div class="progress-bar" style="width: {{ porcentaje_ocupacion|default:0 }}%; background: var(--primary-gradient);"></div>
+                </div>
+                <small style="color: var(--text-muted);">
+                    {{ habitaciones_ocupadas|default:0 }} ocupadas de {{ total_habitaciones|default:0 }} habitaciones
+                    · {{ habitaciones_en_limpieza|default:0 }} en limpieza
+                </small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="ocu-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Habitaciones Disponibles</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">{{ habitaciones_disponibles|default:0 }}</div>
+                <small style="color: var(--text-muted);">Habilitadas para nuevas reservas</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="ocu-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Capacidad Total (Personas)</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ capacidad_total|default:0 }}</div>
+                <small style="color: var(--text-muted);">Suma de capacidad de habitaciones</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRO POR ESTADO DE HABITACIÓN -->
+    <div class="ocu-card mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small mb-1" style="color: var(--text-main);">
+                    <i class="fa-solid fa-filter me-1" style="color: #12b886;"></i>Filtrar por estado de habitación
+                </label>
+                <select name="estado" class="form-select">
+                    <option value="">Todas las habitaciones</option>
+                    <option value="disponible" {% if estado_filtro == 'disponible' %}selected{% endif %}>Disponibles</option>
+                    <option value="ocupada" {% if estado_filtro == 'ocupada' %}selected{% endif %}>Ocupadas / En limpieza / No disponibles</option>
+                </select>
+            </div>
+
+            <div class="col-md-6 d-flex gap-2">
+                <button type="submit" class="btn px-4 py-2 rounded-3 fw-bold text-white" style="background: var(--primary);">
+                    <i class="fa-solid fa-magnifying-glass me-1"></i> Filtrar
+                </button>
+                <a href="/ocupacion" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center" title="Limpiar">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- TABLA DE HABITACIONES -->
+    <div class="ocu-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--text-main);">
+                <i class="fa-solid fa-door-open me-2" style="color: #12b886;"></i>Estado de Habitaciones
+            </h5>
+            <span class="badge bg-teal-soft px-3 py-2 rounded-pill">{{ habitaciones|length }} habitaciones</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table ocu-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Hotel</th>
+                        <th>Habitación</th>
+                        <th>Tipo</th>
+                        <th>Capacidad</th>
+                        <th>Precio / Noche</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hab in habitaciones %}
+                    <tr>
+                        <td>{{ hab.id_Hotel.nombre }}</td>
+                        <td class="fw-bold" style="color: var(--text-main);">Hab. #{{ hab.numero }}</td>
+                        <td>{{ hab.id_Tipo_habitacion.nombre|default:"Estándar" }}</td>
+                        <td>{{ hab.capacidad }} personas</td>
+                        <td class="fw-bold">${{ hab.precio }}</td>
+                        <td>
+                            {% if hab.estado %}
+                                <span class="badge-ocu disponible">Disponible</span>
+                            {% elif hab.id in habitaciones_en_limpieza_ids %}
+                                <span class="badge-ocu limpieza">En Limpieza</span>
+                            {% elif hab.id in habitaciones_ocupadas_ids %}
+                                <span class="badge-ocu ocupada">Ocupada</span>
+                            {% else %}
+                                <span class="badge-ocu ocupada">No disponible</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4" style="color: var(--text-muted);">
+                            No hay habitaciones registradas en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

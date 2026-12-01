@@ -1,0 +1,124 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<style>
+    .hero-section {
+        min-height: 100vh;
+        background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.6)), 
+                    url("{% static 'img/fondo_hotel.png' %}") no-repeat center center/cover;
+        background-attachment: fixed;
+        position: relative;
+    }
+
+    .services-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .service-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        border-top: 4px solid #12b886;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(5px);
+    }
+
+    .service-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 15px 35px rgba(18, 184, 134, 0.25);
+        border-top-color: #fcc419;
+    }
+
+    .service-icon-box {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #12b886, #0ca678);
+        color: #ffffff;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 10px rgba(18, 184, 134, 0.3);
+        transition: transform 0.3s ease;
+    }
+
+    .service-card:hover .service-icon-box {
+        transform: rotate(10deg) scale(1.1);
+        background: linear-gradient(135deg, #fcc419, #e67e22);
+    }
+
+    .service-price-tag {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: #12b886;
+    }
+
+    .service-status-badge {
+        font-size: 0.75rem;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+</style>
+
+<div class="hero-section d-flex flex-column p-0">
+    
+    <div class="container py-5 services-container" style="margin-top: 100px;">
+        <div class="text-center text-white mb-5">
+            <h1 class="fw-bold display-5 text-uppercase tracking-wide">Servicios Exclusivos</h1>
+            <p class="lead opacity-75">Complementa tu estancia y vive la verdadera experiencia del Caribe</p>
+        </div>
+
+        <div class="row g-4">
+            {% for s in servicios %}
+            <div class="col-lg-4 col-md-6">
+                <div class="service-card d-flex flex-column justify-content-between h-100">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div class="service-icon-box">
+                                <i class="fa-solid fa-bell-concierge"></i>
+                            </div>
+                            {% if s.estado %}
+                                <span class="badge bg-success bg-opacity-10 text-success service-status-badge">Disponible</span>
+                            {% else %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger service-status-badge">No disponible</span>
+                            {% endif %}
+                        </div>
+
+                        <h4 class="fw-bold text-dark mb-2">{{ s.nombre }}</h4>
+                        <p class="text-muted small mb-4" style="line-height: 1.6;">
+                            {{ s.descripcion }}
+                        </p>
+                    </div>
+
+                    <div class="pt-3 border-top d-flex align-items-center justify-content-between">
+                        <div>
+                            <span class="text-muted small d-block">Tarifa</span>
+                            <span class="service-price-tag">${{ s.precio }}</span>
+                        </div>
+                        <a href="#" class="btn btn-outline-dark btn-sm rounded-pill px-3 fw-semibold">
+                            Solicitar <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="alert text-center py-4 bg-white bg-opacity-75 shadow-sm" role="alert">
+                    <i class="fa-solid fa-circle-info mb-2 fa-2x text-warning"></i>
+                    <p class="mb-0 text-dark">No hay servicios adicionales registrados actualmente.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% include 'inc/footer.html' %}

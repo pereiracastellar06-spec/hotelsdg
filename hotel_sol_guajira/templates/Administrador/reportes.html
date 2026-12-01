@@ -1,0 +1,325 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --subcard-bg: rgba(248, 250, 252, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --subcard-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .rep-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .rep-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .rep-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.25rem 1.4rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .form-label-rep {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.85rem;
+        margin-bottom: 0.35rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .form-label-rep i {
+        color: var(--primary);
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.92rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .btn-filtrar-rep {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.68rem 1.4rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-filtrar-rep:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .btn-limpiar-rep {
+        background: transparent;
+        color: var(--text-main);
+        border: 1.5px solid var(--card-border);
+        border-radius: 12px;
+        padding: 0.68rem 1.2rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+    }
+
+    .btn-limpiar-rep:hover {
+        background: rgba(100, 116, 139, 0.12);
+        color: var(--text-main);
+    }
+
+    .rep-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    .rep-table td {
+        padding: 0.9rem 1rem;
+        color: var(--text-main);
+        font-size: 0.92rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .badge-estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-estado.confirmada, .badge-estado.ocupada {
+        background: rgba(16, 185, 129, 0.14);
+        color: #099268;
+    }
+
+    .badge-estado.pendiente {
+        background: rgba(245, 158, 11, 0.14);
+        color: #d97706;
+    }
+
+    .badge-estado.cancelada {
+        background: rgba(239, 68, 68, 0.14);
+        color: #dc2626;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="rep-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Reportes</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-file-lines me-2" style="color: #12b886;"></i>Reportes de Gestión</h2>
+            <p class="text-white-50 mb-0">Consulta filtrada de reservas, ingresos y movimiento operativo del hotel</p>
+        </div>
+    </div>
+
+    <!-- FILTROS POR GET  -->
+    <div class="rep-card mb-4">
+        <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+            <i class="fa-solid fa-filter me-2" style="color: #12b886;"></i>Filtros del Reporte
+        </h5>
+
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label-rep"><i class="fa-solid fa-list-check"></i> Estado de Reserva</label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="Confirmada" {% if estado_filtro == 'Confirmada' %}selected{% endif %}>Confirmada</option>
+                    <option value="Pendiente" {% if estado_filtro == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="Completada" {% if estado_filtro == 'Completada' %}selected{% endif %}>Completada</option>
+                    <option value="Cancelada" {% if estado_filtro == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label-rep"><i class="fa-solid fa-calendar-day"></i> Desde (Check-in)</label>
+                <input type="date" name="fecha_inicio" class="form-control" value="{{ fecha_inicio|default:'' }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label-rep"><i class="fa-solid fa-calendar-check"></i> Hasta (Check-out)</label>
+                <input type="date" name="fecha_fin" class="form-control" value="{{ fecha_fin|default:'' }}">
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-filtrar-rep flex-grow-1 justify-content-center">
+                    <i class="fa-solid fa-magnifying-glass"></i> Generar
+                </button>
+                <a href="/reportes" class="btn-limpiar-rep" title="Limpiar filtros">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- RESUMEN DEL REPORTE -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="rep-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Registros en el Reporte</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ cantidad_reporte|default:0 }}</div>
+                <small style="color: var(--text-muted);">Reservas que cumplen el filtro</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="rep-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Monto Total Filtrado</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">${{ monto_reporte|default:0 }}</div>
+                <small style="color: var(--text-muted);">Excluyendo reservas canceladas</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="rep-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Huéspedes Involucrados</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ personas_reporte|default:0 }}</div>
+                <small style="color: var(--text-muted);">Suma de personas en las reservas</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABLA DETALLADA -->
+    <div class="rep-card">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0" style="color: var(--text-main);">
+                <i class="fa-solid fa-table me-2" style="color: #12b886;"></i>Detalle de Reservas
+            </h5>
+            <span class="badge bg-teal-soft px-3 py-2 rounded-pill">{{ cantidad_reporte|default:0 }} resultados</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table rep-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Huésped</th>
+                        <th>Habitación</th>
+                        <th>Check-in / Check-out</th>
+                        <th>Personas</th>
+                        <th>Monto</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservas_reporte %}
+                    <tr>
+                        <td class="fw-bold" style="color: #099268;">{{ r.codigo }}</td>
+                        <td>
+                            <div class="fw-semibold">{{ r.id_Huesped.nombres }} {{ r.id_Huesped.apellidos }}</div>
+                            <div class="small" style="color: var(--text-muted);">{{ r.id_Huesped.identificacion }}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">Hab. #{{ r.id_Habitacion.numero }}</span>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold">{{ r.fecha_checkin|date:"d/m/Y" }}</div>
+                            <div class="small" style="color: var(--text-muted);">{{ r.fecha_checkout|date:"d/m/Y" }}</div>
+                        </td>
+                        <td>{{ r.cantidad_personas }}</td>
+                        <td class="fw-bold">${{ r.monto_total }}</td>
+                        <td>
+                            {% if r.estado == 'Confirmada' or r.estado == '1' %}
+                                <span class="badge-estado confirmada">Confirmada</span>
+                            {% elif r.estado == 'Ocupada' %}
+                                <span class="badge-estado ocupada">Ocupada</span>
+                            {% elif r.estado == 'Pendiente' or r.estado == '0' %}
+                                <span class="badge-estado pendiente">Pendiente</span>
+                            {% else %}
+                                <span class="badge-estado cancelada">{{ r.estado }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4" style="color: var(--text-muted);">
+                            No hay registros que coincidan con los filtros seleccionados.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

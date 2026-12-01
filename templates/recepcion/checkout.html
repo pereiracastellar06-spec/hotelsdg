@@ -1,0 +1,447 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --subcard-bg: rgba(248, 250, 252, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.14), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --subcard-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .checkout-wrapper {
+        max-width: 920px;
+        margin: 0 auto;
+    }
+
+    .checkout-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--card-border);
+    }
+
+    .checkout-header {
+        background: var(--navy-header);
+        color: #ffffff;
+        padding: 1.35rem 1.75rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border-bottom: 3px solid var(--primary);
+    }
+
+    .checkout-header-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: rgba(18, 184, 134, 0.2);
+        color: #12b886;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.6rem;
+        flex-shrink: 0;
+    }
+
+    .section-bar {
+        background: var(--navy-header);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 0.95rem;
+        padding: 0.7rem 1.15rem;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .section-bar i {
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    .info-box {
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        padding: 1.1rem 1.35rem;
+        background-color: var(--subcard-bg);
+        margin-bottom: 1.4rem;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.45rem 0;
+    }
+
+    .info-item i {
+        color: var(--primary);
+        font-size: 1.15rem;
+        margin-top: 2px;
+    }
+
+    .info-label {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 0.1rem;
+    }
+
+    .info-value {
+        font-weight: 700;
+        color: var(--text-main);
+        font-size: 0.98rem;
+    }
+
+    @media (min-width: 768px) {
+        .col-divider {
+            border-right: 1px solid var(--card-border);
+        }
+    }
+
+    .consumos-table {
+        border: 1px solid var(--card-border);
+        border-radius: 16px;
+        overflow: hidden;
+        margin-bottom: 1.4rem;
+        background-color: var(--subcard-bg);
+    }
+
+    .consumos-table thead th {
+        background-color: rgba(18, 184, 134, 0.1);
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+    }
+
+    .consumos-table tbody td {
+        padding: 0.8rem 1rem;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .total-row td {
+        background-color: rgba(18, 184, 134, 0.14) !important;
+        font-weight: 700;
+        color: #099268 !important;
+        font-size: 1.08rem;
+        border-bottom: none !important;
+        padding: 0.95rem 1rem;
+    }
+
+    .confirm-notice {
+        background-color: rgba(18, 184, 134, 0.1);
+        border: 1px solid rgba(18, 184, 134, 0.35);
+        border-radius: 14px;
+        padding: 0.9rem 1.15rem;
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        color: var(--text-main);
+    }
+
+    .confirm-check-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--primary-gradient);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 1.05rem;
+    }
+
+    .btn-cancelar-checkout {
+        background-color: transparent;
+        color: var(--text-main);
+        border: 1px solid var(--card-border);
+        border-radius: 12px;
+        padding: 0.72rem 1.35rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-cancelar-checkout:hover {
+        background-color: rgba(100, 116, 139, 0.12);
+        color: var(--text-main);
+    }
+
+    .btn-confirmar-checkout {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 1.6rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-confirmar-checkout:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+</style>
+
+<div class="container py-4 checkout-wrapper">
+    <div class="checkout-card">
+
+        <!-- CABECERA -->
+        <div class="checkout-header">
+            <div class="checkout-header-icon">
+                <i class="bi bi-box-arrow-right"></i>
+            </div>
+            <div>
+                <h3 class="fw-bold mb-0">Registro de Check-Out</h3>
+                <div class="small text-white-50">Confirme su salida y consulte el resumen de su estadía</div>
+            </div>
+        </div>
+
+        <div class="p-4">
+
+            {% if mensaje %}
+                <div class="alert alert-success rounded-3 mb-3">{{ mensaje }}</div>
+            {% endif %}
+            {% if error %}
+                <div class="alert alert-danger rounded-3 mb-3">{{ error }}</div>
+            {% endif %}
+
+            <form method="GET" action="/checkout" class="row g-3 align-items-end mb-4">
+                <div class="col-md-4">
+                    <label for="busqueda" class="form-label">Buscar huésped o reserva</label>
+                    <input id="busqueda" type="text" name="busqueda" value="{{ busqueda }}"
+                           class="form-control" placeholder="Nombre, apellido, identificación o código">
+                </div>
+                <div class="col-md-5">
+                    <label for="reserva_id" class="form-label">Reserva para Check-Out</label>
+                    <select id="reserva_id" name="reserva_id" class="form-select" {% if not reservas_checkout %}disabled{% endif %}>
+                        <option value="" {% if not reserva %}selected{% endif %} disabled>Selecciona código, huésped o habitación...</option>
+                        {% for r in reservas_checkout %}
+                            <option value="{{ r.id }}" {% if reserva.id == r.id %}selected{% endif %}>
+                                [{{ r.codigo }}] {{ r.id_Huesped.nombres }} {{ r.id_Huesped.apellidos }} — {{ r.id_Habitacion.id_Hotel.nombre }}, Hab. {{ r.id_Habitacion.numero }} ({{ r.fecha_checkin|date:"d/m/Y" }} al {{ r.fecha_checkout|date:"d/m/Y" }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                    {% if not reservas_checkout %}
+                        <div class="form-text">
+                            {% if busqueda and hay_reservas_aptas %}
+                                No hay reservas ocupadas que coincidan con esta búsqueda.
+                            {% else %}
+                                No hay reservas ocupadas disponibles para check-out.
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-3 d-grid gap-2">
+                    <button type="submit" name="accion" value="buscar" class="btn btn-outline-success">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Buscar
+                    </button>
+                    <button type="submit" name="accion" value="seleccionar" class="btn btn-success" {% if not reservas_checkout %}disabled{% endif %}>
+                        <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Cargar Reserva
+                    </button>
+                </div>
+            </form>
+
+            {% if reserva %}
+            <!-- INFORMACIÓN DE LA RESERVA -->
+            <div class="section-bar">
+                <i class="bi bi-door-open-fill"></i>
+                <span>Información de la Reserva</span>
+            </div>
+
+            <div class="info-box">
+                <div class="row">
+                    <div class="col-md-4 col-divider">
+                        <div class="info-item">
+                            <i class="bi bi-person-fill"></i>
+                            <div>
+                                <div class="info-label">Huésped:</div>
+                                <div class="info-value">{{ reserva.id_Huesped.nombres }} {{ reserva.id_Huesped.apellidos }}</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-card-text"></i>
+                            <div>
+                                <div class="info-label">Documento:</div>
+                                <div class="info-value">{{ reserva.id_Huesped.tipo|default:"C.C." }} {{ reserva.id_Huesped.identificacion }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 col-divider">
+                        <div class="info-item">
+                            <i class="bi bi-house-door-fill"></i>
+                            <div>
+                                <div class="info-label">Habitación:</div>
+                                <div class="info-value">
+                                    {{ reserva.id_Habitacion.id_Hotel.nombre }} · #{{ reserva.id_Habitacion.numero }}
+                                    {% if reserva.id_Habitacion.id_Tipo_habitacion %}
+                                        - {{ reserva.id_Habitacion.id_Tipo_habitacion.nombre }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-people-fill"></i>
+                            <div>
+                                <div class="info-label">Personas:</div>
+                                <div class="info-value">{{ reserva.cantidad_personas }}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="info-item">
+                            <i class="bi bi-calendar3"></i>
+                            <div>
+                                <div class="info-label">Fecha de Entrada:</div>
+                                <div class="info-value">{{ reserva.fecha_checkin|date:"d/m/Y" }}</div>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="bi bi-clock-fill"></i>
+                            <div>
+                                <div class="info-label">Hora:</div>
+                                <div class="info-value">{{ hora_llegada }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RESUMEN DE CONSUMOS -->
+            <div class="section-bar">
+                <i class="bi bi-list-ul"></i>
+                <span>Resumen de Consumos</span>
+            </div>
+
+            <div class="consumos-table table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Concepto</th>
+                            <th class="text-center">Cantidad</th>
+                            <th class="text-end">Valor Unitario</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in consumos %}
+                        <tr>
+                            <td>
+                                <i class="bi {{ item.icono|default:'bi-receipt' }} me-2 text-success"></i>
+                                {{ item.concepto }}
+                            </td>
+                            <td class="text-center">{{ item.cantidad }}</td>
+                            <td class="text-end">$ {{ item.valor_unitario }}</td>
+                            <td class="text-end">$ {{ item.total }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td>
+                                <i class="bi bi-door-closed me-2 text-success"></i>
+                                Alojamiento ({{ noches|default:1 }} noche{% if noches != 1 %}s{% endif %})
+                            </td>
+                            <td class="text-center">{{ noches|default:1 }}</td>
+                            <td class="text-end">$ {{ reserva.id_Habitacion.precio }}</td>
+                            <td class="text-end">$ {{ reserva.monto_total }}</td>
+                        </tr>
+                        {% endfor %}
+
+                        <tr class="total-row">
+                            <td colspan="3" class="text-end">Total a Pagar:</td>
+                            <td class="text-end">$ {{ total_pagar|default:"0.00" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- CONFIRMACIÓN Y ACCIONES -->
+            <form method="POST" action="/checkout">
+                {% csrf_token %}
+                <input type="hidden" name="reserva_id" value="{{ reserva.id }}">
+                <input type="hidden" name="busqueda" value="{{ busqueda }}">
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-7">
+                        <div class="confirm-notice">
+                            <span class="confirm-check-circle">
+                                <i class="bi bi-check-lg"></i>
+                            </span>
+                            <div>
+                                <div class="fw-bold">¿Desea realizar el Check-Out?</div>
+                                <div class="small" style="color: var(--text-muted);">
+                                    Al confirmar, la reserva quedará completada y la habitación pasará a En Limpieza; no estará disponible hasta que termine el aseo.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-5 d-flex justify-content-lg-end gap-2">
+                        <a href="/creservas" class="btn-cancelar-checkout">
+                            <i class="bi bi-chevron-left"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn-confirmar-checkout">
+                            <i class="bi bi-check-lg"></i> Confirmar Check-Out
+                        </button>
+                    </div>
+                </div>
+            </form>
+            {% else %}
+                <div class="alert alert-info rounded-3 mb-0" role="status">
+                    {% if not hay_reservas_aptas %}
+                        No hay reservas ocupadas disponibles para check-out.
+                    {% elif busqueda %}
+                        Busca una reserva por nombre, apellido, identificación o código, o selecciónala de la lista.
+                    {% else %}
+                        Selecciona o busca una reserva para cargar su información antes de confirmar el check-out.
+                    {% endif %}
+                </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

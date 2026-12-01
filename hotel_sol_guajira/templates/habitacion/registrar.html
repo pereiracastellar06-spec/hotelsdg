@@ -1,0 +1,225 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<style>
+:root {
+    --sidebar-bg: #132238;
+    --sidebar-active: #12b886;
+    --main-bg: #f5f2eb;
+    --card-bg: #ffffff;
+}
+
+body {
+    background-color: var(--main-bg) !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow-x: hidden;
+}
+
+.sidebar {
+    width: 260px;
+    background-color: var(--sidebar-bg);
+    min-height: 100vh;
+    color: #adb5bd;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.sidebar .brand {
+    padding: 20px;
+    color: #fff;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sidebar .nav-link {
+    color: #adb5bd;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.85rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.sidebar .nav-link:hover, .sidebar .nav-link.active {
+    color: #fff;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.sidebar .nav-link.active-teal {
+    background-color: var(--sidebar-active);
+    color: #fff;
+    font-weight: 500;
+}
+
+.main-content {
+    margin-left: 260px;
+    padding: 30px;
+    min-height: 100vh;
+}
+
+.form-container {
+    background: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    padding: 30px;
+    max-width: 800px;
+    margin: 0 auto;
+    border: 1px solid rgba(0,0,0,0.04);
+}
+
+.btn-teal {
+    background-color: #12b886;
+    color: #ffffff;
+    border: none;
+}
+
+.btn-teal:hover {
+    background-color: #0ca678;
+    color: #ffffff;
+}
+
+.form-control, .form-select {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    background-color: #ffffff;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #12b886;
+    box-shadow: 0 0 0 0.25rem rgba(18, 184, 134, 0.15);
+}
+</style>
+
+<div class="sidebar">
+    <div>
+        <div class="brand">
+            <h5 class="fw-bold mb-1 text-warning"><i class="fa-solid fa-sun"></i> SOL DE LA <br>GUAJIRA</h5>
+            <small class="text-muted tracking-wide" style="font-size: 0.7rem;">— HOTEL —</small>
+        </div>
+
+        <div class="p-3">
+            <div class="bg-dark rounded p-2 text-white small d-flex align-items-center gap-2">
+                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                    <i class="fa-solid fa-user-tie small"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold" style="font-size: 0.85rem;">{{ request.session.usuario_nombre|default:"Recepcionista" }}</div>
+                    <div class="text-muted" style="font-size: 0.7rem;">Hotel Sol de la Guajira</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu px-3 py-2">
+            <a href="/ahome" class="nav-link rounded mb-1"><i class="fa-solid fa-house"></i> Dashboard</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-chart-line"></i> Indicadores</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-calendar-days"></i> Reportes</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-magnifying-glass"></i> Reservas</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-pen-to-square"></i> Ingresos</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-right-to-bracket"></i> Ocupación</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-chart-pie"></i> Estadísticas</a>
+            <a href="/lusuarios" class="nav-link rounded mb-1"><i class="fa-solid fa-user-gear"></i> Usuarios</a>
+            <a href="/rhabitacion" class="nav-link active-teal rounded mb-1"><i class="fa-solid fa-door-open"></i> Habitaciones</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-layer-group"></i> Tipos de Habitación</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-concierge-bell"></i> Servicios</a>
+            <a href="/lhuespedes" class="nav-link rounded mb-1"><i class="fa-solid fa-users"></i> Huéspedes</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-file-invoice-dollar"></i> Pagos</a>
+            <a href="#" class="nav-link rounded mb-1"><i class="fa-solid fa-hotel"></i> Sobre el Hotel</a>
+        </div>
+    </div>
+
+    <div class="p-3 border-top border-secondary border-opacity-10">
+        <a href="/logout" class="nav-link text-danger rounded d-flex align-items-center gap-2 text-decoration-none" style="transition: background 0.2s;">
+            <i class="fa-solid fa-power-off"></i>
+            <span class="fw-semibold">Cerrar Sesión</span>
+        </a>
+    </div>
+</div>
+
+<div class="main-content">
+    <div class="form-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <nav style="font-size: 0.85rem;" class="text-muted mb-1">
+                    Habitaciones > <span class="text-dark fw-semibold">Nueva Habitación</span>
+                </nav>
+                <h3 class="fw-bold text-dark mb-0">Registrar Nueva Habitación</h3>
+            </div>
+            <a href="/lhabitaciones" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-arrow-left me-1"></i> Volver
+            </a>
+        </div>
+
+        {% if error %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ error }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endif %}
+
+        <form action="/registrarhabitacion/" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Número de Habitación</label>
+                    <input type="text" class="form-control" name="txtNum" placeholder="Ej. 104" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Tipo de Habitación</label>
+                    <select class="form-select" name="cboTip" required>
+                        <option value="" selected disabled>Seleccione el tipo...</option>
+                        {% for t in tipo %}
+                            <option value="{{ t.id }}">{{ t.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Piso</label>
+                    <input type="text" class="form-control" name="txtPis" placeholder="Ej. 1" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Capacidad (Personas)</label>
+                    <input type="number" class="form-control" name="txtCap" placeholder="Ej. 2" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Precio por Noche ($)</label>
+                    <input type="number" step="0.01" class="form-control" name="txtPrec" placeholder="Ej. 150000" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label fw-semibold small">Estado</label>
+                    <select class="form-select" name="cboEst" required>
+                        <option value="True" selected>Disponible</option>
+                        <option value="False">No disponible</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label fw-semibold small">Foto de la Habitación</label>
+                    <input type="file" class="form-control" name="txtImg">
+                </div>
+
+                <div class="col-12 mt-4">
+                    <button type="submit" class="btn btn-teal w-100 py-2 fw-semibold shadow-sm">
+                        <i class="fa-solid fa-floppy-disk me-2"></i> Guardar Habitación
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% include 'inc/footer.html' %}

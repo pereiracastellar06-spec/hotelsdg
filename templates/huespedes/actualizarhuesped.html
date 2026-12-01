@@ -1,0 +1,96 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card form-card p-4 p-md-5 bg-white shadow-lg" style="border-radius: 20px;">
+                <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary fs-4 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        ✏️
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">Actualizar Huésped</h3>
+                        <p class="text-muted small mb-0">Modifica los datos necesarios del huésped registrado.</p>
+                    </div>
+                </div>
+
+                <form method="POST" class="row g-3">
+                    {% csrf_token %}
+                    
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-person-badge"></i> Tipo de Identificación</label>
+                        <select name="cboTip" class="form-select" required>
+                            <option value="" disabled>Seleccione el tipo...</option>
+                            <option value="CC" {% if huesped.tipo_identificacion == "CC" or huesped.tipo == "CC" %}selected{% endif %}>Cédula de Ciudadanía</option>
+                            <option value="CE" {% if huesped.tipo_identificacion == "CE" or huesped.tipo == "CE" %}selected{% endif %}>Cédula de Extranjería</option>
+                            <option value="Pasaporte" {% if huesped.tipo_identificacion == "Pasaporte" or huesped.tipo == "Pasaporte" %}selected{% endif %}>Pasaporte</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-hash"></i> Número de Identificación</label>
+                        <input type="number" name="txtNum" value="{{ huesped.identificacion }}" class="form-control" placeholder="Ej. 1098765432" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-person"></i> Nombres</label>
+                        <input type="text" name="txtNom" value="{{ huesped.nombres }}" class="form-control" placeholder="Ej. Juan Carlos" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-person"></i> Apellidos</label>
+                        <input type="text" name="txtApe" value="{{ huesped.apellidos }}" class="form-control" placeholder="Ej. Pérez Gómez" required>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label"><i class="bi bi-envelope"></i> Correo Electrónico</label>
+                        <input type="email" name="txtEma" value="{{ huesped.email }}" class="form-control" placeholder="correo@example.com" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label"><i class="bi bi-telephone"></i> Teléfono</label>
+                        <input type="number" name="txtTel" value="{{ huesped.telefono }}" class="form-control" placeholder="Ej. 3001234567" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label"><i class="bi bi-globe"></i> Nacionalidad</label>
+                        <select name="cboNac" class="form-select" required>
+                            <option value="" disabled>Seleccione el país...</option>
+                            <option value="Colombia" {% if huesped.nacionalidad == "Colombia" %}selected{% endif %}>Colombia</option>
+                            <option value="Venezuela" {% if huesped.nacionalidad == "Venezuela" %}selected{% endif %}>Venezuela</option>
+                            <option value="Ecuador" {% if huesped.nacionalidad == "Ecuador" %}selected{% endif %}>Ecuador</option>
+                            <option value="Perú" {% if huesped.nacionalidad == "Perú" %}selected{% endif %}>Perú</option>
+                            <option value="Argentina" {% if huesped.nacionalidad == "Argentina" %}selected{% endif %}>Argentina</option>
+                            <option value="Chile" {% if huesped.nacionalidad == "Chile" %}selected{% endif %}>Chile</option>
+                            <option value="Brasil" {% if huesped.nacionalidad == "Brasil" %}selected{% endif %}>Brasil</option>
+                            <option value="México" {% if huesped.nacionalidad == "México" %}selected{% endif %}>México</option>
+                            <option value="Estados Unidos" {% if huesped.nacionalidad == "Estados Unidos" %}selected{% endif %}>Estados Unidos</option>
+                            <option value="España" {% if huesped.nacionalidad == "España" %}selected{% endif %}>España</option>
+                            <option value="Otro" {% if huesped.nacionalidad == "Otro" %}selected{% endif %}>Otro</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label"><i class="bi bi-toggle-on"></i> Estado</label>
+                        <select name="estado" class="form-select" required>
+                            <option value="1" {% if huesped.estado == 1 %}selected{% endif %}>Activo</option>
+                            <option value="0" {% if huesped.estado == 0 %}selected{% endif %}>Inactivo</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-4">
+                        <a href="/lhuespedes" class="btn btn-secondary px-4 py-2 fw-semibold rounded-3">
+                            Volver
+                        </a>
+                        <button type="submit" href="/lhuespedes" class="btn btn-primary px-4 py-2 fw-bold rounded-3 shadow-sm" style="background-color: #12b886; border: none;">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+{% extends 'base_recepcion.html' %}
+
+{% block content %}
+<style>
+    .checkin-page {
+        --checkin-teal: #12b886;
+        --checkin-navy: #0f2744;
+        max-width: 1180px;
+        margin: 0 auto;
+    }
+
+    .checkin-heading {
+        color: #fff;
+        margin-bottom: 1.25rem;
+    }
+
+    .checkin-card {
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(226, 232, 240, 0.85);
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 20, 45, 0.14);
+        padding: 1.5rem;
+    }
+
+    .checkin-card + .checkin-card {
+        margin-top: 1rem;
+    }
+
+    .checkin-card h2 {
+        color: var(--checkin-navy);
+        font-size: 1.05rem;
+        font-weight: 800;
+    }
+
+    .checkin-form .form-control,
+    .checkin-form .form-select {
+        border-radius: 9px;
+        padding: 0.7rem 0.85rem;
+    }
+
+    .checkin-form .form-control:focus,
+    .checkin-form .form-select:focus {
+        border-color: var(--checkin-teal);
+        box-shadow: 0 0 0 0.2rem rgba(18, 184, 134, 0.15);
+    }
+
+    .checkin-submit {
+        background: var(--checkin-teal);
+        border: 0;
+        border-radius: 9px;
+        color: #fff;
+        font-weight: 700;
+        padding: 0.7rem 1.2rem;
+    }
+
+    .checkin-submit:hover {
+        background: #0ca678;
+        color: #fff;
+    }
+
+    .checkin-submit:disabled {
+        background: #94a3b8;
+        cursor: not-allowed;
+    }
+
+    .checkin-table th {
+        border-bottom: 2px solid #e2e8f0;
+        color: #64748b;
+        font-size: 0.72rem;
+        letter-spacing: 0.04em;
+        padding: 0.8rem 0.65rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .checkin-table td {
+        border-bottom: 1px solid #edf2f7;
+        color: #334155;
+        font-size: 0.88rem;
+        padding: 0.8rem 0.65rem;
+        vertical-align: middle;
+    }
+
+    .checkin-status {
+        background: rgba(18, 184, 134, 0.12);
+        border-radius: 999px;
+        color: #087f5b;
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.35rem 0.7rem;
+    }
+
+    @media (max-width: 640px) {
+        .checkin-card {
+            padding: 1rem;
+        }
+    }
+</style>
+
+<main class="checkin-page py-3">
+    <header class="checkin-heading">
+        <div class="small text-white-50 mb-1">Recepción / Check-in</div>
+        <h1 class="h2 fw-bold mb-0">Registro de ingreso</h1>
+    </header>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="checkin-card mb-4">
+        <h2 class="mb-1"><i class="fa-solid fa-right-to-bracket me-2" style="color: #12b886;"></i>Confirmar entrada del huésped</h2>
+        <p class="text-muted small mb-4">Selecciona una reserva pendiente o confirmada. El check-in se habilita desde la fecha de llegada y antes de la salida.</p>
+
+        <form class="checkin-form" method="post" action="{% url 'registrar_checkin' %}">
+            {% csrf_token %}
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-9">
+                    <label class="form-label fw-semibold" for="reserva_id">Reserva</label>
+                    <select class="form-select" id="reserva_id" name="reserva_id" required>
+                        <option value="" selected disabled>Selecciona una reserva disponible...</option>
+                        {% for reserva in reservas %}
+                            {% if reserva.fecha_checkin > fecha_hoy %}
+                                <option value="{{ reserva.id }}" disabled>
+                                    [{{ reserva.codigo }}] {{ reserva.id_Huesped.nombres }} {{ reserva.id_Huesped.apellidos }}
+                                    — Hab. {{ reserva.id_Habitacion.numero }}
+                                    ({{ reserva.fecha_checkin|date:"d/m/Y" }} al {{ reserva.fecha_checkout|date:"d/m/Y" }}) — Llegada futura
+                                </option>
+                            {% elif reserva.fecha_checkout <= fecha_hoy %}
+                                <option value="{{ reserva.id }}" disabled>
+                                    [{{ reserva.codigo }}] {{ reserva.id_Huesped.nombres }} {{ reserva.id_Huesped.apellidos }}
+                                    — Hab. {{ reserva.id_Habitacion.numero }}
+                                    ({{ reserva.fecha_checkin|date:"d/m/Y" }} al {{ reserva.fecha_checkout|date:"d/m/Y" }}) — Estadía finalizada
+                                </option>
+                            {% else %}
+                                <option value="{{ reserva.id }}">
+                                    [{{ reserva.codigo }}] {{ reserva.id_Huesped.nombres }} {{ reserva.id_Huesped.apellidos }}
+                                    — Hab. {{ reserva.id_Habitacion.numero }}
+                                    ({{ reserva.fecha_checkin|date:"d/m/Y" }} al {{ reserva.fecha_checkout|date:"d/m/Y" }})
+                                </option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-lg-3">
+                    <button class="checkin-submit w-100" type="submit" {% if not reservas_disponibles %}disabled{% endif %}>
+                        <i class="fa-solid fa-key me-2"></i>Confirmar check-in
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="checkin-card">
+        <h2 class="mb-3">Reservas listas para ingreso</h2>
+        <div class="table-responsive">
+            <table class="table checkin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Huésped</th>
+                        <th>Habitación</th>
+                        <th>Llegada</th>
+                        <th>Salida</th>
+                        <th>Personas</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reserva in reservas_disponibles %}
+                        <tr>
+                            <td class="fw-bold">{{ reserva.codigo }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ reserva.id_Huesped.nombres }} {{ reserva.id_Huesped.apellidos }}</div>
+                                <div class="small text-muted">{{ reserva.id_Huesped.identificacion }}</div>
+                            </td>
+                            <td>Hab. {{ reserva.id_Habitacion.numero }}</td>
+                            <td>{{ reserva.fecha_checkin|date:"d/m/Y" }}</td>
+                            <td>{{ reserva.fecha_checkout|date:"d/m/Y" }}</td>
+                            <td>{{ reserva.cantidad_personas }}</td>
+                            <td>
+                                <span class="checkin-status">
+                                    {% if reserva.estado == '0' %}Pendiente
+                                    {% elif reserva.estado == '1' %}Confirmada
+                                    {% else %}{{ reserva.estado }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="py-4 text-center text-muted">
+                                No hay reservas pendientes o confirmadas listas para check-in hoy ({{ fecha_hoy|date:"d/m/Y" }}).
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

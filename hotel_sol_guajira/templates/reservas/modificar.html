@@ -1,0 +1,121 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="card form-card p-4 p-md-5 bg-white shadow-lg" style="border-radius: 20px;">
+                <div class="d-flex align-items-center mb-4 pb-3 border-bottom">
+                    <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3 text-primary fs-4 d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                        ✏️
+                    </div>
+                    <div>
+                        <h3 class="fw-bold text-dark mb-1">Modificar Reserva</h3>
+                        <p class="text-muted small mb-0">Actualiza los datos de la reserva seleccionada.</p>
+                    </div>
+                </div>
+
+                <form method="POST" class="row g-3">
+                    {% csrf_token %}
+
+                    {% if error %}
+                        <div class="col-12">
+                            <div class="alert alert-danger mb-0" role="alert">{{ error }}</div>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="col-12">
+                        <label class="form-label"><i class="bi bi-qr-code"></i> Código de Reserva</label>
+                        <input type="text" name="txtCod" value="{{ reserva.codigo }}" class="form-control" placeholder="Ej. RES-001" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-person"></i> Huésped</label>
+                        <select name="cboHues" class="form-select" required>
+                            <option value="">Seleccione huésped...</option>
+                            {% for h in huespedes %}
+                                <option value="{{ h.id }}" {% if reserva.id_Huesped.id == h.id %}selected{% endif %}>
+                                    {{ h.nombres }} {{ h.apellidos }} - {{ h.identificacion }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-door-open"></i> Habitación</label>
+                        <select name="cboHab" class="form-select" required>
+                            <option value="">Seleccione habitación...</option>
+                            {% for hab in habitaciones %}
+                                <option value="{{ hab.id }}" {% if reserva.id_Habitacion.id == hab.id %}selected{% endif %}>
+                                    Habitación #{{ hab.numero }} (Capacidad: {{ hab.capacidad }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-calendar-event"></i> Fecha Check-in</label>
+                        <input type="date" name="txtFec_in" value="{{ reserva.fecha_checkin|date:'Y-m-d' }}" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-calendar-event-fill"></i> Fecha Check-out</label>
+                        <input type="date" name="txtFec_out" value="{{ reserva.fecha_checkout|date:'Y-m-d' }}" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Estado de la reserva</label>
+                        <select name="estado" class="form-select" required>
+                            {% for estado, etiqueta in estados_disponibles %}
+                                <option value="{{ estado }}" {% if reserva.estado == estado or reserva.estado == 'Cancelada' and estado == 'Pendiente' %}selected{% endif %}>
+                                    {{ etiqueta }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-people"></i> Cantidad de Personas</label>
+                        <select name="cboCant" class="form-select" required>
+                            <option value="">Seleccione cantidad...</option>
+                            <option value="1" {% if reserva.cantidad_personas == 1 %}selected{% endif %}>1 Persona</option>
+                            <option value="2" {% if reserva.cantidad_personas == 2 %}selected{% endif %}>2 Personas</option>
+                            <option value="3" {% if reserva.cantidad_personas == 3 %}selected{% endif %}>3 Personas</option>
+                            <option value="4" {% if reserva.cantidad_personas == 4 %}selected{% endif %}>4 Personas</option>
+                            <option value="5" {% if reserva.cantidad_personas == 5 %}selected{% endif %}>5 Personas</option>
+                            <option value="6" {% if reserva.cantidad_personas == 6 %}selected{% endif %}>6 Personas</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label"><i class="bi bi-tags"></i> Promoción (Opcional)</label>
+                        <select name="cboPro" class="form-select">
+                            <option value="">Seleccione Promoción</option>
+                            {% for p in promociones %}
+                                <option value="{{ p.id }}" {% if reserva.id_Promocion.id == p.id %}selected{% endif %}>
+                                    {{ p.nombre }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label"><i class="bi bi-currency-dollar"></i> Monto Total (COP)</label>
+                        <input type="number" step="0.01" name="txtMontot" value="{{ reserva.monto_total }}" class="form-control" placeholder="0.00" required>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-4">
+                        <a href="/creservas" class="btn btn-secondary px-4 py-2 fw-semibold rounded-3">
+                            Volver
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4 py-2 fw-bold rounded-3 shadow-sm" style="background-color: #12b886; border: none;">
+                            Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

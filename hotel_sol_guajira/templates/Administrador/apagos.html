@@ -1,0 +1,349 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .pag-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .pag-card, .form-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .form-card {
+        padding: 2rem;
+    }
+
+    .pag-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.2rem 1.35rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-label i {
+        color: var(--primary);
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.92rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .btn-custom-primary {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.68rem 1.35rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .pag-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    .pag-table td {
+        padding: 0.9rem 1rem;
+        color: var(--text-main);
+        font-size: 0.92rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .badge-estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-estado.confirmado {
+        background: rgba(16, 185, 129, 0.14);
+        color: #099268;
+    }
+
+    .badge-estado.pendiente {
+        background: rgba(245, 158, 11, 0.14);
+        color: #d97706;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="pag-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Pagos</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-money-check-dollar me-2" style="color: #12b886;"></i>Gestión de Pagos</h2>
+            <p class="text-white-50 mb-0">Registro, verificación y control de recaudos asociados a reservas</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="#formNuevoPago" class="btn btn-sm px-3 py-2 rounded-3 fw-semibold text-white" style="background: var(--primary);">
+                <i class="fa-solid fa-plus me-1"></i> Registrar Pago
+            </a>
+        </div>
+    </div>
+
+    <!-- MENSAJE DE ERROR O ALERTA -->
+    {% if mensaje %}
+        <div class="alert alert-danger d-flex align-items-center rounded-3 mb-4 shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+            <div>{{ mensaje }}</div>
+        </div>
+    {% endif %}
+
+    <!-- FORMULARIO COLAPSABLE (REGISTRAR PAGO) -->
+    <div class="collapse mb-4" id="formNuevoPago">
+        <div class="form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-credit-card me-2"></i>Registrar Nuevo Pago</h5>
+                <a href="#" class="btn-close" aria-label="Cerrar formulario"></a>
+            </div>
+
+            <form method="POST" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-calendar-check"></i> Reserva</label>
+                    <select name="reserva_id" class="form-select" required>
+                        <option value="">Seleccione reserva...</option>
+                        {% for r in reservas %}
+                            <option value="{{ r.id }}">
+                                {{ r.codigo }} — {{ r.id_Huesped.nombres }} {{ r.id_Huesped.apellidos }} (Total: ${{ r.monto_total }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fa-solid fa-dollar-sign"></i> Monto (COP)</label>
+                    <input type="number" step="0.01" min="0.01" name="monto" class="form-control" placeholder="0.00" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label"><i class="fa-solid fa-calendar-day"></i> Fecha de Pago</label>
+                    <input type="date" name="fecha" class="form-control" value="{{ fecha_hoy|date:'Y-m-d' }}" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-wallet"></i> Método de Pago</label>
+                    <select name="metodo_pago" class="form-select" required>
+                        <option value="Efectivo">Efectivo</option>
+                        <option value="Transferencia">Transferencia</option>
+                        <option value="Tarjeta">Tarjeta</option>
+                        <option value="PSE / Nequi">PSE / Nequi</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-barcode"></i> Referencia / Comprobante</label>
+                    <input type="text" name="referencia" class="form-control" placeholder="Opcional (Ej. TRX-9841)">
+                </div>
+
+                <div class="col-12 text-end mt-4 pt-3 border-top">
+                    <a href="#" class="btn btn-secondary px-4 py-2 rounded-3 me-2">Cancelar</a>
+                    <button type="submit" class="btn btn-custom-primary px-4 py-2">Guardar Pago</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESUMEN RÁPIDO -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="pag-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Recaudado</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">${{ total_recaudado|default:0 }}</div>
+                <small style="color: var(--text-muted);">Pagos registrados en el sistema</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="pag-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Movimientos</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ total_pagos|default:0 }}</div>
+                <small style="color: var(--text-muted);">Transacciones asentadas</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="pag-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Resultados Mostrados</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ pagos|length }}</div>
+                <small style="color: var(--text-muted);">Según filtro aplicado</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRO DE BÚSQUEDA -->
+    <div class="pag-card mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small mb-1" style="color: var(--text-main);">
+                    <i class="fa-solid fa-magnifying-glass me-1" style="color: #12b886;"></i>Buscar por código de reserva, huésped o referencia
+                </label>
+                <input type="text" name="q" class="form-control" value="{{ query|default:'' }}" placeholder="Ej. RES-001, nombre o TRX">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small mb-1" style="color: var(--text-main);">
+                    <i class="fa-solid fa-filter me-1" style="color: #12b886;"></i>Método de Pago
+                </label>
+                <select name="metodo" class="form-select">
+                    <option value="">Todos</option>
+                    <option value="Efectivo" {% if metodo_filtro == 'Efectivo' %}selected{% endif %}>Efectivo</option>
+                    <option value="Transferencia" {% if metodo_filtro == 'Transferencia' %}selected{% endif %}>Transferencia</option>
+                    <option value="Tarjeta" {% if metodo_filtro == 'Tarjeta' %}selected{% endif %}>Tarjeta</option>
+                    <option value="PSE / Nequi" {% if metodo_filtro == 'PSE / Nequi' %}selected{% endif %}>PSE / Nequi</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-custom-primary flex-grow-1 justify-content-center">
+                    <i class="fa-solid fa-search"></i> Filtrar
+                </button>
+                <a href="/apagos" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center" title="Limpiar">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- LISTADO DE PAGOS -->
+    <div class="pag-card">
+        <div class="table-responsive">
+            <table class="table pag-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Reserva</th>
+                        <th>Huésped</th>
+                        <th>Fecha</th>
+                        <th>Método</th>
+                        <th>Referencia</th>
+                        <th>Monto</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pagos %}
+                    <tr>
+                        <td class="fw-bold" style="color: #099268;">
+                            {{ p.id_Reserva.codigo|default:"-" }}
+                        </td>
+                        <td>
+                            {% if p.id_Reserva and p.id_Reserva.id_Huesped %}
+                                <div class="fw-semibold">{{ p.id_Reserva.id_Huesped.nombres }} {{ p.id_Reserva.id_Huesped.apellidos }}</div>
+                            {% else %}
+                                <span style="color: var(--text-muted);">-</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.fecha|date:"d/m/Y" }}</td>
+                        <td>{{ p.metodo|default:"-" }}</td>
+                        <td>{{ p.num_recibo|default:"-" }}</td>
+                        <td class="fw-bold">${{ p.monto }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4" style="color: var(--text-muted);">
+                            No hay pagos registrados en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

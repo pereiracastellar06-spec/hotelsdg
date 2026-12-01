@@ -1,0 +1,372 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+<!-- Iconos Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+{% block content %}
+
+<style>
+    :root {
+      --primary: #12b886;
+      --primary-hover: #0ca678;
+      --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+      
+      --bg-gradient: linear-gradient(-45deg, #001f54, #003566, #0056b3, #0066ff);
+      
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(226, 232, 240, 0.8);
+      --input-bg: rgba(248, 250, 252, 0.8);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --shadow-glow: 0 0 20px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-gradient: linear-gradient(-45deg, #000814, #001233, #001845, #023e8a);
+        --card-bg: rgba(15, 23, 42, 0.75);
+        --card-border: rgba(51, 65, 85, 0.6);
+        --input-bg: rgba(30, 41, 59, 0.5);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+      }
+    }
+
+    .form-card {
+        border: 1px solid var(--card-border);
+        border-radius: 24px;
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        padding: 2rem;
+    }
+
+    .form-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.95rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: var(--card-bg);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-glow);
+        outline: none;
+        color: var(--text-main);
+    }
+
+    .btn-custom-primary {
+        background: var(--primary);
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        color: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(18, 184, 134, 0.4);
+    }
+
+    .custom-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: none;
+        padding: 0.75rem 1rem;
+    }
+
+    .custom-table td {
+        padding: 1rem;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        background: rgba(255, 255, 255, 0.5);
+        border-top: 1px solid var(--card-border);
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+    }
+
+    .badge-estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-estado::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .badge-estado.confirmada {
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+    }
+    .badge-estado.confirmada::before { background: #10b981; }
+
+    .badge-estado.ocupada {
+        background: rgba(18, 184, 134, 0.12);
+        color: #087f5b;
+    }
+    .badge-estado.ocupada::before { background: #12b886; }
+
+    .badge-estado.completada {
+        background: rgba(59, 130, 246, 0.12);
+        color: #3b82f6;
+    }
+    .badge-estado.completada::before { background: #3b82f6; }
+
+    .badge-estado.pendiente {
+        background: rgba(245, 158, 11, 0.12);
+        color: #f59e0b;
+    }
+    .badge-estado.pendiente::before { background: #f59e0b; }
+
+    .badge-estado.cancelada {
+        background: rgba(239, 68, 68, 0.12);
+        color: #ef4444;
+    }
+    .badge-estado.cancelada::before { background: #ef4444; }
+</style>
+
+<div class="container py-4">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="alert">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-white mb-1"><i class="bi bi-calendar-check-fill me-2"></i>Gestión de Reservas</h2>
+            <p class="text-white-50 mb-0">Control de estancias y reservaciones del hotel</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-custom-primary shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#formNuevaReserva">
+                <i class="bi bi-calendar-plus-fill me-2"></i>Nueva Reserva
+            </button>
+        </div>
+    </div>
+
+    <div class="form-card mb-4">
+        <form method="GET" action="/breserva" class="row g-3 align-items-center">
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text bg-transparent border-end-0" style="border-color: var(--card-border);">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" name="q" value="{{ request.GET.q|default:'' }}" class="form-control border-start-0 ps-0" placeholder="Buscar por código o identificación...">
+                </div>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-custom-primary">Buscar</button>
+            </div>
+        </form>
+    </div>
+
+    {% if mensaje %}
+        <div class="alert alert-danger d-flex align-items-center rounded-3 mb-4 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-4 me-2 text-danger"></i>
+            <div>{{ mensaje }}</div>
+        </div>
+    {% endif %}
+
+    <div class="collapse mb-4" id="formNuevaReserva">
+        <div class="form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-success"><i class="bi bi-pencil-square me-2"></i>Registrar Nueva Reserva</h5>
+                <button type="button" class="btn-close" data-bs-toggle="collapse" data-bs-target="#formNuevaReserva" aria-label="Close"></button>
+            </div>
+
+            <form method="POST" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-12">
+                    <label class="form-label"><i class="bi bi-qr-code"></i> Código de Reserva</label>
+                    <input type="text" name="txtCod" class="form-control" placeholder="Ej. RES-001" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-person"></i> Huésped</label>
+                    <select name="cboHues" class="form-select" required>
+                        <option value="">Seleccione huésped...</option>
+                        {% for h in huespedes %}
+                            <option value="{{ h.id }}">{{ h.nombres }} {{ h.apellidos }} - {{ h.identificacion }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-door-open"></i> Habitación</label>
+                    <select name="cboHab" class="form-select" required>
+                        <option value="">Seleccione habitación...</option>
+                        {% for hab in habitaciones %}
+                            <option value="{{ hab.id }}">Habitación #{{ hab.numero }} (Capacidad: {{ hab.capacidad }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-calendar-event"></i> Fecha Check-in</label>
+                    <input type="date" name="txtFec_in" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-calendar-event-fill"></i> Fecha Check-out</label>
+                    <input type="date" name="txtFec_out" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-people"></i> Cantidad de Personas</label>
+                    <select name="cboCant" class="form-select" required>
+                        <option value="">Seleccione cantidad...</option>
+                        <option value="1">1 Persona</option>
+                        <option value="2">2 Personas</option>
+                        <option value="3">3 Personas</option>
+                        <option value="4">4 Personas</option>
+                        <option value="5">5 Personas</option>
+                        <option value="6">6 Personas</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-tags"></i> Promoción (Opcional)</label>
+                    <select name="cboPro" class="form-select">
+                        <option value="">Seleccione Promoción</option>
+                        {% for p in promociones %}
+                            <option value="{{ p.id }}">{{ p.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label"><i class="bi bi-currency-dollar"></i> Monto Total (COP)</label>
+                    <input type="number" step="0.01" name="txtMontot" class="form-control" placeholder="0.00" required>
+                </div>
+
+                <div class="col-12 text-end mt-4 pt-3 border-top">
+                    <button type="button" class="btn btn-secondary px-4 py-2 rounded-3 me-2" data-bs-toggle="collapse" data-bs-target="#formNuevaReserva">Cancelar</button>
+                    <button type="submit" class="btn btn-custom-primary px-4 py-2">Guardar Reserva</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <div class="table-responsive">
+            <table class="table custom-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Huésped</th>
+                        <th>Habitación</th>
+                        <th>Fechas (In / Out)</th>
+                        <th>Monto Total</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservas %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-success">{{ r.codigo }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ r.id_Huesped.nombres }} {{ r.id_Huesped.apellidos }}</div>
+                            <div class="text-muted small">{{ r.id_Huesped.identificacion }}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">Hab. #{{ r.id_Habitacion.numero }}</span>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold"><i class="bi bi-arrow-right-short text-success"></i> {{ r.fecha_checkin }}</div>
+                            <div class="small text-muted"><i class="bi bi-arrow-left-short text-danger"></i> {{ r.fecha_checkout }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold">${{ r.monto_total }}</div>
+                        </td>
+                        <td>
+                            {% if r.estado == 'Confirmada' or r.estado == '1' %}
+                                <span class="badge-estado confirmada">Confirmada</span>
+                            {% elif r.estado == 'Ocupada' %}
+                                <span class="badge-estado ocupada">Ocupada</span>
+                            {% elif r.estado == 'Pendiente' or r.estado == '0' %}
+                                <span class="badge-estado pendiente">Pendiente</span>
+                            {% elif r.estado == 'Completada' %}
+                                <span class="badge-estado completada">Completada</span>
+                            {% elif r.estado == 'Cancelada' %}
+                                <span class="badge-estado cancelada">Cancelada</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ r.estado }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <a href="/mreservas/{{ r.id }}/" class="btn btn-outline-primary btn-sm rounded-2" title="Modificar Reserva">
+                                    <i class="bi bi-pencil">✏️</i>
+                                </a>
+                                {% if r.estado == 'Pendiente' or r.estado == 'Confirmada' or r.estado == '0' or r.estado == '1' %}
+                                    <form class="d-inline" method="post" action="{% url 'cancelar_reserva' r.id %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-2" title="Cancelar Reserva">
+                                            <i class="bi bi-x-circle me-1"></i>Cancelar
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            No hay reservas registradas en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

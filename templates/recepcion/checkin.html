@@ -1,0 +1,176 @@
+{% extends 'base_recepcion.html' %}
+
+{% block content %}
+
+<style>
+    .dashboard-card {
+        background: #ffffff;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .btn-teal {
+        background-color: #12b886;
+        color: #ffffff;
+        border: none;
+        font-weight: 500;
+        border-radius: 8px;
+        padding: 10px 24px;
+        transition: background 0.2s;
+    }
+
+    .btn-teal:hover {
+        background-color: #0ca678;
+        color: #ffffff;
+    }
+
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        padding: 10px 14px;
+        font-size: 0.95rem;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #12b886;
+        box-shadow: 0 0 0 0.25rem rgba(18, 184, 134, 0.15);
+    }
+
+    .table-custom th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #6c757d;
+        font-weight: 700;
+        border-bottom: 2px solid #f1f3f5;
+        padding-bottom: 12px;
+    }
+
+    .table-custom td {
+        vertical-align: middle;
+        font-size: 0.9rem;
+        color: #212529;
+        padding: 14px 12px;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .badge-pending {
+        background-color: rgba(255, 193, 7, 0.15);
+        color: #d39e00;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+    }
+</style>
+
+<div class="container-fluid py-2">
+
+    <!-- Encabezado con alto contraste sobre el fondo -->
+    <div class="mb-4">
+        <nav style="font-size: 0.85rem;" class="text-white-50 mb-1">
+            Recepción > <span class="text-white fw-semibold">Registrar Check-in</span>
+        </nav>
+        <h2 class="fw-bold text-white mb-0">Registro de Ingreso (Check-in)</h2>
+    </div>
+
+    <!-- Alertas de confirmación o error -->
+    {% if mensaje %}
+        <div class="alert alert-success border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-2" role="alert">
+            <i class="fa-solid fa-circle-check fs-5"></i>
+            <div>{{ mensaje }}</div>
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="alert alert-danger border-0 shadow-sm rounded-3 mb-4 d-flex align-items-center gap-2" role="alert">
+            <i class="fa-solid fa-circle-exclamation fs-5"></i>
+            <div>{{ error }}</div>
+        </div>
+    {% endif %}
+
+    <!-- Tarjeta del Formulario de Check-in -->
+    <div class="dashboard-card mb-4" style="border-left: 5px solid #12b886 !important;">
+        <div class="border-bottom pb-3 mb-4">
+            <h5 class="fw-bold text-dark mb-1">
+                <i class="fa-solid fa-right-to-bracket me-2" style="color: #12b886;"></i>Confirmar Entrada de Huésped
+            </h5>
+            <p class="text-muted small mb-0">Se muestran las reservas programadas para hoy. Al confirmar la llegada, la reserva pasará a Ocupada y la habitación dejará de estar disponible.</p>
+        </div>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label small fw-bold text-secondary">Reserva Programada *</label>
+                    <select name="reserva_id" class="form-select" required>
+                        <option value="" selected disabled>Seleccione código de reserva, huésped o habitación...</option>
+                        {% for r in reservas_programadas_hoy %}
+                            <option value="{{ r.id }}">
+                                [{{ r.codigo }}] {{ r.id_Huesped.nombres }} {{ r.id_Huesped.apellidos }} — {{ r.id_Habitacion.id_Hotel.nombre }}, Hab. {{ r.id_Habitacion.numero }} ({{ r.fecha_checkin }} al {{ r.fecha_checkout }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+
+            <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                <button type="submit" class="btn btn-teal shadow-sm" {% if not reservas_programadas_hoy %}disabled{% endif %}>
+                    <i class="fa-solid fa-key me-2"></i>Confirmar Check-in
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabla de Reservas Listas para Ingreso -->
+    <div class="dashboard-card">
+        <h6 class="fw-bold text-dark mb-3">Reservas Pendientes de Ingreso</h6>
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>CÓDIGO</th>
+                        <th>HUÉSPED</th>
+                        <th>HABITACIÓN</th>
+                        <th>CHECK-IN</th>
+                        <th>CHECK-OUT</th>
+                        <th>PERSONAS</th>
+                        <th>ESTADO</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservas %}
+                    <tr>
+                        <td class="fw-bold text-dark">{{ r.codigo }}</td>
+                        <td>
+                            <div class="fw-semibold text-dark">{{ r.id_Huesped.nombres }} {{ r.id_Huesped.apellidos }}</div>
+                            <div class="text-muted small">{{ r.id_Huesped.identificacion }}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">{{ r.id_Habitacion.id_Hotel.nombre }} · Hab. {{ r.id_Habitacion.numero }}</span>
+                        </td>
+                        <td class="text-muted">{{ r.fecha_checkin }}</td>
+                        <td class="text-muted">{{ r.fecha_checkout }}</td>
+                        <td class="text-muted">{{ r.cantidad_personas }} pers.</td>
+                        <td>
+                            <span class="badge-pending">{{ r.estado }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">
+                            No hay reservas pendientes por hacer check-in en este momento.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

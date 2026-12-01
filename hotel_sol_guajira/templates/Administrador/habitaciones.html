@@ -1,0 +1,424 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .hab-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .hab-card, .form-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .form-card {
+        padding: 2rem;
+    }
+
+    .hab-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.2rem 1.35rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-label i {
+        color: var(--primary);
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.92rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .btn-custom-primary {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.68rem 1.35rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .hab-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    .hab-table td {
+        padding: 0.9rem 1rem;
+        color: var(--text-main);
+        font-size: 0.92rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .foto-hab {
+        width: 56px;
+        height: 42px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1px solid var(--card-border);
+    }
+
+    .foto-placeholder {
+        width: 56px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+        font-size: 1rem;
+    }
+
+    .badge-estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-estado.disponible {
+        background: rgba(16, 185, 129, 0.14);
+        color: #099268;
+    }
+
+    .badge-estado.ocupada {
+        background: rgba(239, 68, 68, 0.14);
+        color: #dc2626;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="hab-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Habitaciones</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-bed me-2" style="color: #12b886;"></i>Gestión de Habitaciones</h2>
+            <p class="text-white-50 mb-0">Registro, tarifas, pisos, capacidades y disponibilidad de habitaciones</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="#formNuevaHab" class="btn btn-sm px-3 py-2 rounded-3 fw-semibold text-white" style="background: var(--primary);">
+                <i class="fa-solid fa-plus me-1"></i> Nueva Habitación
+            </a>
+        </div>
+    </div>
+
+    <!-- MENSAJE DE ERROR O ALERTA -->
+    {% if mensaje %}
+        <div class="alert alert-danger d-flex align-items-center rounded-3 mb-4 shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+            <div>{{ mensaje }}</div>
+        </div>
+    {% endif %}
+
+    <!-- FORMULARIO COLAPSABLE (CREAR HABITACIÓN) -->
+    <div class="collapse mb-4" id="formNuevaHab">
+        <div class="form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-door-open me-2"></i>Registrar Nueva Habitación</h5>
+                <a href="#" class="btn-close" aria-label="Cerrar formulario"></a>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-hotel"></i> Hotel</label>
+                    <select name="id_Hotel" class="form-select" required>
+                        <option value="">Seleccione hotel...</option>
+                        {% for h in hoteles %}
+                            <option value="{{ h.id }}">{{ h.nombre|default:h }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-layer-group"></i> Tipo de Habitación</label>
+                    <select name="id_Tipo_habitacion" class="form-select" required>
+                        <option value="">Seleccione tipo...</option>
+                        {% for t in tipos_habitacion %}
+                            <option value="{{ t.id }}">{{ t.nombre|default:t }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-hashtag"></i> Número</label>
+                    <input type="text" name="numero" class="form-control" maxlength="10" placeholder="Ej. 101" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-dollar-sign"></i> Precio por Noche (COP)</label>
+                    <input type="number" step="0.01" min="0" name="precio" class="form-control" placeholder="0.00" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-building"></i> Piso</label>
+                    <input type="text" name="piso" class="form-control" maxlength="100" placeholder="Ej. Primer piso" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-users"></i> Capacidad</label>
+                    <select name="capacidad" class="form-select" required>
+                        <option value="" selected disabled>Seleccione capacidad...</option>
+                        <option value="1">1 persona</option>
+                        <option value="2">2 personas</option>
+                        <option value="3">3 personas</option>
+                        <option value="4">4 personas</option>
+                        <option value="5">5 personas</option>
+                        <option value="6">6 personas</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-toggle-on"></i> Estado</label>
+                    <select name="estado" class="form-select">
+                        <option value="1" selected>Disponible</option>
+                        <option value="0">No disponible</option>
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label"><i class="fa-solid fa-image"></i> Foto de la Habitación</label>
+                    <input type="file" name="imagen" class="form-control" accept="image/*">
+                </div>
+
+                <div class="col-12 text-end mt-4 pt-3 border-top">
+                    <a href="#" class="btn btn-secondary px-4 py-2 rounded-3 me-2">Cancelar</a>
+                    <button type="submit" class="btn btn-custom-primary px-4 py-2">Guardar Habitación</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESUMEN RÁPIDO -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="hab-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Habitaciones</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ total_habitaciones|default:0 }}</div>
+                <small style="color: var(--text-muted);">Registradas en el sistema</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="hab-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Habitaciones Disponibles</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">{{ habitaciones_disponibles|default:0 }}</div>
+                <small style="color: var(--text-muted);">Listas para reservar</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="hab-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Habitaciones No Disponibles</div>
+                <div class="fs-3 fw-bold" style="color: #dc2626;">{{ habitaciones_ocupadas|default:0 }}</div>
+                <small style="color: var(--text-muted);">Ocupadas o en mantenimiento</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRO DE BÚSQUEDA -->
+    <div class="hab-card mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-semibold small mb-1" style="color: var(--text-main);">
+                    <i class="fa-solid fa-magnifying-glass me-1" style="color: #12b886;"></i>Buscar por número, piso o tipo de habitación
+                </label>
+                <input type="text" name="q" class="form-control" value="{{ query|default:'' }}" placeholder="Ej. 101, Segundo piso o Suite">
+            </div>
+
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn-custom-primary flex-grow-1 justify-content-center">
+                    <i class="fa-solid fa-search"></i> Filtrar
+                </button>
+                <a href="/ahabitaciones" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center" title="Limpiar">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- LISTADO DE HABITACIONES -->
+    <div class="hab-card">
+        <div class="table-responsive">
+            <table class="table hab-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Foto</th>
+                        <th>Número</th>
+                        <th>Tipo</th>
+                        <th>Piso</th>
+                        <th>Capacidad</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for hab in habitaciones %}
+                    <tr>
+                        <td>
+                            {% if hab.imagen %}
+                                <img src="{{ hab.imagen.url }}" alt="Hab. {{ hab.numero }}" class="foto-hab">
+                            {% else %}
+                                <div class="foto-placeholder"><i class="fa-solid fa-bed"></i></div>
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold">#{{ hab.numero }}</td>
+                        <td>{{ hab.id_Tipo_habitacion.nombre|default:hab.id_Tipo_habitacion }}</td>
+                        <td>{{ hab.piso }}</td>
+                        <td>{{ hab.capacidad }}</td>
+                        <td class="fw-bold">${{ hab.precio }}</td>
+                        <td>
+                            {% if hab.estado %}
+                                <span class="badge-estado disponible">Disponible</span>
+                            {% else %}
+                                <span class="badge-estado ocupada">No disponible</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <details class="d-inline-block">
+                                    <summary class="btn btn-outline-primary btn-sm rounded-2" title="Editar habitación"><i class="fa-solid fa-pen"></i></summary>
+                                    <form method="POST" enctype="multipart/form-data" action="/ahabitaciones/{{ hab.id }}/editar/" class="text-start p-3 border rounded bg-white" style="min-width: 280px;">
+                                        {% csrf_token %}
+                                        <label class="form-label">Hotel</label>
+                                        <select name="id_Hotel" class="form-select mb-2" required>{% for h in hoteles %}<option value="{{ h.id }}" {% if h.id == hab.id_Hotel_id %}selected{% endif %}>{{ h.nombre }}</option>{% endfor %}</select>
+                                        <label class="form-label">Tipo</label>
+                                        <select name="id_Tipo_habitacion" class="form-select mb-2" required>{% for t in tipos_habitacion %}<option value="{{ t.id }}" {% if t.id == hab.id_Tipo_habitacion_id %}selected{% endif %}>{{ t.nombre }}</option>{% endfor %}</select>
+                                        <label class="form-label">Número</label><input type="text" name="numero" class="form-control mb-2" maxlength="10" value="{{ hab.numero }}" required>
+                                        <label class="form-label">Precio por noche</label><input type="number" step="0.01" min="0" name="precio" class="form-control mb-2" value="{{ hab.precio }}" required>
+                                        <label class="form-label">Piso</label><input type="text" name="piso" class="form-control mb-2" value="{{ hab.piso }}" required>
+                                        <label class="form-label">Capacidad</label>
+                                        <select name="capacidad" class="form-select mb-2" required>
+                                            <option value="" disabled {% if hab.capacidad != '1' and hab.capacidad != '2' and hab.capacidad != '3' and hab.capacidad != '4' and hab.capacidad != '5' and hab.capacidad != '6' %}selected{% endif %}>Seleccione capacidad...</option>
+                                            <option value="1" {% if hab.capacidad == '1' %}selected{% endif %}>1 persona</option>
+                                            <option value="2" {% if hab.capacidad == '2' %}selected{% endif %}>2 personas</option>
+                                            <option value="3" {% if hab.capacidad == '3' %}selected{% endif %}>3 personas</option>
+                                            <option value="4" {% if hab.capacidad == '4' %}selected{% endif %}>4 personas</option>
+                                            <option value="5" {% if hab.capacidad == '5' %}selected{% endif %}>5 personas</option>
+                                            <option value="6" {% if hab.capacidad == '6' %}selected{% endif %}>6 personas</option>
+                                        </select>
+                                        <label class="form-label">Estado</label>
+                                        <select name="estado" class="form-select mb-2"><option value="1" {% if hab.estado %}selected{% endif %}>Disponible</option><option value="0" {% if not hab.estado %}selected{% endif %}>No disponible</option></select>
+                                        <label class="form-label">Foto</label><input type="file" name="imagen" class="form-control mb-3" accept="image/*">
+                                        <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
+                                    </form>
+                                </details>
+                                <form method="POST" action="/ahabitaciones/{{ hab.id }}/eliminar/" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-2" title="Eliminar habitación">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4" style="color: var(--text-muted);">
+                            No hay habitaciones registradas en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

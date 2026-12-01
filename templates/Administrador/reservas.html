@@ -1,0 +1,444 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --input-bg: rgba(248, 250, 252, 0.9);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.16), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .res-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.5rem 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .res-card, .form-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        transition: all 0.3s ease;
+    }
+
+    .form-card {
+        padding: 2rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-label i {
+        color: var(--primary);
+    }
+
+    .res-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.2rem 1.35rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.65rem 0.9rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.92rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(18, 184, 134, 0.2);
+        outline: none;
+    }
+
+    .btn-buscar-res, .btn-custom-primary {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.68rem 1.35rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.25s ease;
+    }
+
+    .btn-buscar-res:hover, .btn-custom-primary:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .res-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid var(--card-border);
+        padding: 0.85rem 1rem;
+        background: transparent;
+    }
+
+    .res-table td {
+        padding: 0.9rem 1rem;
+        color: var(--text-main);
+        font-size: 0.92rem;
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+        background: transparent;
+    }
+
+    .badge-estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0.35rem 0.75rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-estado.confirmada, .badge-estado.ocupada {
+        background: rgba(16, 185, 129, 0.14);
+        color: #099268;
+    }
+
+    .badge-estado.pendiente {
+        background: rgba(245, 158, 11, 0.14);
+        color: #d97706;
+    }
+
+    .badge-estado.completada {
+        background: rgba(100, 116, 139, 0.14);
+        color: #475569;
+    }
+
+    .badge-estado.cancelada {
+        background: rgba(239, 68, 68, 0.14);
+        color: #dc2626;
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="res-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Administración · Reservas</span>
+            <h2 class="fw-bold mb-1"><i class="fa-solid fa-calendar-check me-2" style="color: #12b886;"></i>Gestión de Reservas</h2>
+            <p class="text-white-50 mb-0">Supervisión general, búsqueda y control de reservas del hotel</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="#formNuevaReserva" class="btn btn-sm px-3 py-2 rounded-3 fw-semibold text-white" style="background: var(--primary);">
+                <i class="fa-solid fa-plus me-1"></i> Nueva Reserva
+            </a>
+        </div>
+    </div>
+
+    <!-- MENSAJE DE ERROR O ALERTA SI EXISTE -->
+    {% if mensaje %}
+        <div class="alert alert-danger d-flex align-items-center rounded-3 mb-4 shadow-sm" role="alert">
+            <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+            <div>{{ mensaje }}</div>
+        </div>
+    {% endif %}
+
+    <!-- FORMULARIO COLAPSABLE (CREAR RESERVA) -->
+    <div class="collapse mb-4" id="formNuevaReserva">
+        <div class="form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-success"><i class="fa-solid fa-pen-to-square me-2"></i>Registrar Nueva Reserva</h5>
+                <a href="#" class="btn-close" aria-label="Cerrar formulario"></a>
+            </div>
+
+            <form method="POST" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-12">
+                    <label class="form-label"><i class="fa-solid fa-qrcode"></i> Código de Reserva</label>
+                    <input type="text" name="txtCod" class="form-control" placeholder="Ej. RES-001" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-user"></i> Huésped</label>
+                    <select name="cboHues" class="form-select" required>
+                        <option value="">Seleccione huésped...</option>
+                        {% for h in huespedes %}
+                            <option value="{{ h.id }}">{{ h.nombres }} {{ h.apellidos }} - {{ h.identificacion }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-door-open"></i> Habitación</label>
+                    <select name="cboHab" class="form-select" required>
+                        <option value="">Seleccione habitación...</option>
+                        {% for hab in habitaciones %}
+                            <option value="{{ hab.id }}">Habitación #{{ hab.numero }} — {{ hab.id_Hotel.nombre }} (Capacidad: {{ hab.capacidad }}{% if not hab.estado %} · no disponible hoy{% endif %})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-calendar-day"></i> Fecha Check-in</label>
+                    <input type="date" name="txtFec_in" class="form-control" min="{{ fecha_minima }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-calendar-check"></i> Fecha Check-out</label>
+                    <input type="date" name="txtFec_out" class="form-control" min="{{ fecha_minima }}" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-users"></i> Cantidad de Personas</label>
+                    <input type="number" name="cboCant" class="form-control" min="1" max="6" placeholder="Ej. 2" required>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="fa-solid fa-tags"></i> Promoción (Opcional)</label>
+                    <select name="id_Promocion" class="form-select">
+                        <option value="">Seleccione Promoción</option>
+                        {% for p in promociones %}
+                            <option value="{{ p.id }}">{{ p.codigo }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label"><i class="fa-solid fa-dollar-sign"></i> Monto Total (COP)</label>
+                    <input type="number" step="0.01" name="txtMontot" class="form-control" placeholder="0.00" required>
+                </div>
+
+                <div class="col-12 text-end mt-4 pt-3 border-top">
+                    <a href="#" class="btn btn-secondary px-4 py-2 rounded-3 me-2">Cancelar</a>
+                    <button type="submit" class="btn btn-custom-primary px-4 py-2">Guardar Reserva</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- RESUMEN RÁPIDO -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="res-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Total Reservas</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ total_reservas|default:0 }}</div>
+                <small style="color: var(--text-muted);">Registradas en el sistema</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="res-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Confirmadas / Ocupadas</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">{{ reservas_activas|default:0 }}</div>
+                <small style="color: var(--text-muted);">Estadías vigentes o activas</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="res-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Pendientes</div>
+                <div class="fs-3 fw-bold" style="color: #d97706;">{{ reservas_pendientes|default:0 }}</div>
+                <small style="color: var(--text-muted);">Por confirmar o check-in</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="res-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Canceladas</div>
+                <div class="fs-3 fw-bold" style="color: #dc2626;">{{ reservas_canceladas|default:0 }}</div>
+                <small style="color: var(--text-muted);">Anuladas en el historial</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRO DE BÚSQUEDA -->
+    <div class="res-card mb-4">
+        <form method="GET" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold small mb-1" style="color: var(--text-main);">
+                    <i class="fa-solid fa-magnifying-glass me-1" style="color: #12b886;"></i>Buscar por código, huésped o habitación
+                </label>
+                <input type="text" name="q" class="form-control" value="{{ query|default:'' }}" placeholder="Ej. RES-001, nombre del huésped o #102">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small mb-1" style="color: var(--text-main);">
+                    <i class="fa-solid fa-filter me-1" style="color: #12b886;"></i>Estado
+                </label>
+                <select name="estado" class="form-select">
+                    <option value="">Todos los estados</option>
+                    <option value="Confirmada" {% if estado_filtro == 'Confirmada' %}selected{% endif %}>Confirmada</option>
+                    <option value="Ocupada" {% if estado_filtro == 'Ocupada' %}selected{% endif %}>Ocupada</option>
+                    <option value="Pendiente" {% if estado_filtro == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="Completada" {% if estado_filtro == 'Completada' %}selected{% endif %}>Completada</option>
+                    <option value="Cancelada" {% if estado_filtro == 'Cancelada' %}selected{% endif %}>Cancelada</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn-buscar-res flex-grow-1 justify-content-center">
+                    <i class="fa-solid fa-search"></i> Filtrar
+                </button>
+                <a href="/areservas" class="btn btn-outline-secondary rounded-3 px-3 d-inline-flex align-items-center" title="Limpiar">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- LISTADO DE RESERVAS -->
+    <div class="res-card">
+        <div class="table-responsive">
+            <table class="table res-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Huésped</th>
+                        <th>Habitación</th>
+                        <th>Fechas (In / Out)</th>
+                        <th>Monto Total</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reservas %}
+                    <tr>
+                        <td class="fw-bold" style="color: #099268;">
+                            {{ r.codigo }}
+                            {% if r.tiene_solapamiento and r.estado != 'Cancelada' and r.estado != 'Completada' and r.estado != 'Finalizada' %}
+                                <div><span class="badge bg-danger mt-1" title="Esta reserva cruza fechas con otra reserva activa de la misma habitación.">Cruce de fechas</span></div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="fw-semibold">{{ r.id_Huesped.nombres }} {{ r.id_Huesped.apellidos }}</div>
+                            <div class="small" style="color: var(--text-muted);">{{ r.id_Huesped.identificacion }}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border">Hab. #{{ r.id_Habitacion.numero }}</span>
+                            <div class="small text-muted">{{ r.id_Habitacion.id_Hotel.nombre }}</div>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold">{{ r.fecha_checkin|date:"d/m/Y" }}</div>
+                            <div class="small" style="color: var(--text-muted);">{{ r.fecha_checkout|date:"d/m/Y" }}</div>
+                        </td>
+                        <td class="fw-bold">${{ r.monto_total }}</td>
+                        <td>
+                            {% if r.estado == 'Confirmada' or r.estado == '1' %}
+                                <span class="badge-estado confirmada">Confirmada</span>
+                            {% elif r.estado == 'Ocupada' %}
+                                <span class="badge-estado ocupada">Ocupada</span>
+                            {% elif r.estado == 'Pendiente' or r.estado == '0' %}
+                                <span class="badge-estado pendiente">Pendiente</span>
+                            {% elif r.estado == 'Completada' or r.estado == 'Finalizada' %}
+                                <span class="badge-estado completada">Completada</span>
+                            {% else %}
+                                <span class="badge-estado cancelada">{{ r.estado }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <div class="d-flex justify-content-center gap-2">
+                                <details class="d-inline-block">
+                                    <summary class="btn btn-outline-primary btn-sm rounded-2" title="Modificar reserva">
+                                    <i class="fa-solid fa-pen"></i>
+                                    </summary>
+                                    <form method="POST" action="/areservas/{{ r.id }}/editar/" class="text-start p-3 border rounded bg-white" style="min-width: 290px;">
+                                        {% csrf_token %}
+                                        <label class="form-label">Código</label><input name="codigo" class="form-control mb-2" value="{{ r.codigo }}" maxlength="10" required>
+                                        <label class="form-label">Huésped</label>
+                                        <select name="id_Huesped" class="form-select mb-2" required>
+                                            {% for h in huespedes_todos %}<option value="{{ h.id }}" {% if h.id == r.id_Huesped_id %}selected{% endif %}>{{ h.nombres }} {{ h.apellidos }}{% if not h.estado %} (inactivo){% endif %}</option>{% endfor %}
+                                        </select>
+                                        <label class="form-label">Habitación</label>
+                                        <select name="id_Habitacion" class="form-select mb-2" required>
+                                            {% for hab in habitaciones_todas %}<option value="{{ hab.id }}" {% if hab.id == r.id_Habitacion_id %}selected{% endif %}>#{{ hab.numero }} · {{ hab.id_Hotel.nombre }}</option>{% endfor %}
+                                        </select>
+                                        <label class="form-label">Check-in</label><input type="date" name="fecha_checkin" class="form-control mb-2" value="{{ r.fecha_checkin|date:'Y-m-d' }}" min="{{ fecha_minima }}" required>
+                                        <label class="form-label">Check-out</label><input type="date" name="fecha_checkout" class="form-control mb-2" value="{{ r.fecha_checkout|date:'Y-m-d' }}" min="{{ fecha_minima }}" required>
+                                        <label class="form-label">Personas</label><input type="number" name="cantidad_personas" class="form-control mb-2" value="{{ r.cantidad_personas }}" min="1" required>
+                                        <label class="form-label">Promoción</label>
+                                        <select name="id_Promocion" class="form-select mb-2"><option value="">Sin promoción</option>
+                                            {% for p in promociones %}<option value="{{ p.id }}" {% if p.id == r.id_Promocion_id %}selected{% endif %}>{{ p.codigo }}</option>{% endfor %}
+                                        </select>
+                                        <label class="form-label">Monto total</label><input type="number" step="0.01" min="0" name="monto_total" class="form-control mb-2" value="{{ r.monto_total }}" required>
+                                        <p class="small text-muted">Al guardar, se conserva su estado, excepto si se reactiva una cancelada o se mueve una ocupada a una fecha futura.</p>
+                                        <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
+                                    </form>
+                                </details>
+                                {% if r.estado != 'Cancelada' %}
+                                    <form method="POST" action="/areservas/{{ r.id }}/cancelar/" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-2" title="Cancelar reserva">
+                                            <i class="fa-solid fa-xmark"></i>
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4" style="color: var(--text-muted);">
+                            No hay reservas registradas en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

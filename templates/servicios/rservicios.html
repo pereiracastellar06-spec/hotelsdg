@@ -1,0 +1,264 @@
+{% extends 'base_recepcion.html' %}
+{% load static %}
+
+<!-- Iconos Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+{% block content %}
+
+<style>
+    :root {
+      /* Estilo Verde Esmeralda (Teal) del Hotel */
+      --primary: #12b886;
+      --primary-hover: #0ca678;
+      --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+
+      --bg-gradient: linear-gradient(-45deg, #001f54, #003566, #0056b3, #0066ff);
+
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(226, 232, 240, 0.8);
+      --input-bg: rgba(248, 250, 252, 0.8);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+
+      --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 20px 25px -5px rgba(18, 184, 134, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+      --shadow-glow: 0 0 20px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-gradient: linear-gradient(-45deg, #000814, #001233, #001845, #023e8a);
+        --card-bg: rgba(15, 23, 42, 0.75);
+        --card-border: rgba(51, 65, 85, 0.6);
+        --input-bg: rgba(30, 41, 59, 0.5);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+      }
+    }
+
+    /* Tarjeta Principal y Glassmorphism */
+    .form-card {
+        border: 1px solid var(--card-border);
+        border-radius: 24px;
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.4s ease, box-shadow 0.4s ease;
+        padding: 2rem;
+    }
+
+    .form-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--text-main);
+        font-size: 0.88rem;
+        margin-bottom: 0.4rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 12px;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--card-border);
+        font-size: 0.95rem;
+        color: var(--text-main);
+        background-color: var(--input-bg);
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: var(--card-bg);
+        border-color: var(--primary);
+        box-shadow: var(--shadow-glow);
+        outline: none;
+        color: var(--text-main);
+    }
+
+    /* Botones personalizados */
+    .btn-custom-primary {
+        background: var(--primary);
+        border: none;
+        border-radius: 12px;
+        padding: 0.75rem 2rem;
+        font-weight: 600;
+        color: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: var(--primary-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 15px rgba(18, 184, 134, 0.4);
+    }
+
+    /* Estilos de Tabla y Badges */
+    .custom-table th {
+        color: var(--text-muted);
+        font-weight: 700;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        border: none;
+        padding: 0.75rem 1rem;
+    }
+
+    .custom-table td {
+        padding: 1rem;
+        color: var(--text-main);
+        font-size: 0.95rem;
+        background: rgba(255, 255, 255, 0.5);
+        border-top: 1px solid var(--card-border);
+        border-bottom: 1px solid var(--card-border);
+        vertical-align: middle;
+    }
+
+    .badge-estado {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+    }
+
+    .badge-estado::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+    }
+
+    .badge-estado.activo {
+        background: rgba(16, 185, 129, 0.12);
+        color: #10b981;
+    }
+    .badge-estado.activo::before { background: #10b981; }
+
+    .badge-estado.inactivo {
+        background: rgba(239, 68, 68, 0.12);
+        color: #ef4444;
+    }
+    .badge-estado.inactivo::before { background: #ef4444; }
+</style>
+
+<div class="container py-4">
+
+    <!-- CABECERA -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-white mb-1"><i class="bi bi-stars me-2"></i>Servicios Adicionales</h2>
+            <p class="text-white-50 mb-0">Registro y control de servicios complementarios del hotel</p>
+        </div>
+        <div>
+            <button class="btn btn-custom-primary shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#formNuevoServicio">
+                <i class="bi bi-plus-circle-fill me-2"></i>Nuevo Servicio
+            </button>
+        </div>
+    </div>
+
+    <!-- MENSAJE DE ERROR O ALERTA SI EXISTE -->
+    {% if mensaje %}
+        <div class="alert alert-danger d-flex align-items-center rounded-3 mb-4 shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill fs-4 me-2 text-danger"></i>
+            <div>{{ mensaje }}</div>
+        </div>
+    {% endif %}
+
+    <!-- FORMULARIO COLAPSABLE (REGISTRAR SERVICIO ADICIONAL) -->
+    <div class="collapse mb-4" id="formNuevoServicio">
+        <div class="form-card">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h5 class="fw-bold mb-0 text-success"><i class="bi bi-pencil-square me-2"></i>Registrar Servicio Adicional</h5>
+                <button type="button" class="btn-close" data-bs-toggle="collapse" data-bs-target="#formNuevoServicio" aria-label="Close"></button>
+            </div>
+
+            <form method="POST" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-md-6">
+                    <label class="form-label"><i class="bi bi-tag"></i> Nombre del Servicio</label>
+                    <input type="text" name="txtNombre" maxlength="100" class="form-control" placeholder="Ej. Servicio de Spa / Lavandería" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label"><i class="bi bi-currency-dollar"></i> Precio (COP)</label>
+                    <input type="number" step="0.01" min="0" name="txtPrecio" class="form-control" placeholder="0.00" required>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label"><i class="bi bi-toggle-on"></i> Estado</label>
+                    <select name="cboEstado" class="form-select" required>
+                        <option value="True" selected>Activo</option>
+                        <option value="False">Inactivo</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label"><i class="bi bi-card-text"></i> Descripción</label>
+                    <textarea name="txtDescripcion" rows="3" class="form-control" placeholder="Describe en qué consiste el servicio adicional..." required></textarea>
+                </div>
+
+                <div class="col-12 text-end mt-4 pt-3 border-top">
+                    <button type="button" class="btn btn-secondary px-4 py-2 rounded-3 me-2" data-bs-toggle="collapse" data-bs-target="#formNuevoServicio">Cancelar</button>
+                    <button type="submit" class="btn btn-custom-primary px-4 py-2">Guardar Servicio</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TABLA DE SERVICIOS ADICIONALES -->
+    <div class="form-card">
+        <div class="table-responsive">
+            <table class="table custom-table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Servicio</th>
+                        <th>Descripción</th>
+                        <th>Precio</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in servicios %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-success">{{ s.nombre }}</div>
+                        </td>
+                        <td>
+                            <div class="small">{{ s.descripcion }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold">${{ s.precio }}</div>
+                        </td>
+                        <td>
+                            {% if s.estado %}
+                                <span class="badge-estado activo">Activo</span>
+                            {% else %}
+                                <span class="badge-estado inactivo">Inactivo</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">
+                            No hay servicios adicionales registrados en el sistema.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

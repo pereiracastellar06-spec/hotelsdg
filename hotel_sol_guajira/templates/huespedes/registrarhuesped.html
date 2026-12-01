@@ -1,0 +1,231 @@
+{% extends 'base_recepcion.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --sidebar-bg: #132238;
+        --sidebar-active: #12b886;
+        --main-bg: #f8f9fa;
+        --card-bg: #ffffff;
+    }
+
+    body {
+        background-color: var(--main-bg) !important;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        overflow-x: hidden;
+    }
+
+    .sidebar {
+        width: 260px;
+        background-color: var(--sidebar-bg);
+        min-height: 100vh;
+        color: #adb5bd;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .sidebar .brand {
+        padding: 25px 20px;
+        color: #fff;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar .nav-link {
+        color: #adb5bd;
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 0.9rem;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+
+    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+        color: #fff;
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .sidebar .nav-link.active-teal {
+        background-color: var(--sidebar-active);
+        color: #fff;
+        font-weight: 500;
+    }
+
+    .main-content {
+        margin-left: 260px;
+        padding: 25px;
+        min-height: 100vh;
+    }
+
+    .topbar {
+        background: #fff;
+        padding: 12px 25px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .search-box {
+        background: #f1f3f5;
+        border-radius: 20px;
+        padding: 6px 15px;
+        width: 380px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #6c757d;
+    }
+
+    .search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 100%;
+        font-size: 0.875rem;
+    }
+
+    .dashboard-card {
+        background: var(--card-bg);
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .btn-teal {
+        background-color: #12b886;
+        color: #ffffff;
+        border: none;
+        font-weight: 500;
+        border-radius: 6px;
+    }
+
+    .btn-teal:hover {
+        background-color: #0ca678;
+        color: #ffffff;
+    }
+
+    .form-control, .form-select {
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        padding: 10px 14px;
+        font-size: 0.95rem;
+        background-color: #ffffff;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #12b886;
+        box-shadow: 0 0 0 0.25rem rgba(18, 184, 134, 0.15);
+    }
+</style>
+
+
+<div class="main-content">
+
+    <div class="topbar">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" placeholder="Buscar reservas, huéspedes...">
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <i class="fa-regular fa-bell text-muted cursor-pointer"></i>
+            <div class="d-flex align-items-center gap-2 border-start ps-3">
+                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 35px; height: 35px; font-size: 0.85rem;">
+                    {{ request.session.usuario_nombre|default:"RE"|slice:":2"|upper }}
+                </div>
+                <div>
+                    <div class="fw-semibold small text-dark">{{ request.session.usuario_nombre|default:"Recepcionista" }}</div>
+                    <div class="text-muted" style="font-size: 0.7rem;">Recepcionista</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <nav style="font-size: 0.85rem;" class="text-muted mb-1">
+            Huéspedes > <span class="text-dark fw-semibold">Nuevo Huésped</span>
+        </nav>
+        <h3 class="fw-bold text-dark">Registro de Huésped</h3>
+    </div>
+
+    <div class="dashboard-card">
+
+        {% if error %}
+            <div class="alert alert-danger py-2 small mb-4" role="alert">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form action="" method="POST">
+            {% csrf_token %}
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold text-secondary">Tipo de Identificación</label>
+                    <select id="tipo" name="cboTip" class="form-select" required>
+                        <option value="" selected disabled>Seleccione el tipo...</option>
+                        <option value="CC">Cédula de Ciudadanía</option>
+                        <option value="CE">Cédula de Extranjería</option>
+                        <option value="Pasaporte">Pasaporte</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold text-secondary">Identificación</label>
+                    <input type="number" id="identificacion" name="txtNum" class="form-control" maxlength="10" placeholder="Número de documento" required>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold text-secondary">Nombres</label>
+                    <input type="text" id="nombres" name="txtNom" class="form-control" maxlength="80" placeholder="Ej. Juan Carlos" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold text-secondary">Apellidos</label>
+                    <input type="text" id="apellidos" name="txtApe" class="form-control" maxlength="100" placeholder="Ej. Pérez Gómez" required>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">Email</label>
+                <input type="email" id="email" name="txtEma" class="form-control" maxlength="100" placeholder="correo@example.com" required>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold text-secondary">Teléfono</label>
+                    <input type="number" id="telefono" name="txtTel" class="form-control" maxlength="10" placeholder="Ej. 3001234567" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold text-secondary">Nacionalidad</label>
+                    <input type="text" id="nacionalidad" name="txtNac" class="form-control" maxlength="50" placeholder="Ej. Colombia" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label small fw-bold text-secondary">Estado</label>
+                    <select id="estado" name="cboEst" class="form-select" required>
+                        <option value="1" selected>Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-teal w-100 py-2 shadow-sm">Registrar</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}

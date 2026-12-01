@@ -1,0 +1,261 @@
+{% extends 'base_admin.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --primary: #12b886;
+        --primary-hover: #0ca678;
+        --primary-gradient: linear-gradient(135deg, #12b886 0%, #0ca678 50%, #099268 100%);
+        --navy-header: linear-gradient(135deg, #132238 0%, #003566 100%);
+        --card-bg: rgba(255, 255, 255, 0.88);
+        --card-border: rgba(226, 232, 240, 0.85);
+        --text-main: #0f172a;
+        --text-muted: #64748b;
+        --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        --shadow-glow: 0 6px 16px rgba(18, 184, 134, 0.35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.82);
+            --card-border: rgba(51, 65, 85, 0.65);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+    }
+
+    .inf-header-card {
+        background: var(--navy-header);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-left: 5px solid var(--primary);
+        border-radius: 20px;
+        padding: 1.75rem;
+        color: #ffffff;
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1.75rem;
+    }
+
+    .inf-card {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 20px;
+        padding: 1.6rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .inf-kpi {
+        background: var(--card-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 18px;
+        padding: 1.2rem 1.35rem;
+        box-shadow: var(--shadow-sm);
+        border: 1px solid var(--card-border);
+        height: 100%;
+    }
+
+    .inf-icon-box {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+    }
+
+    .btn-custom-primary {
+        background: var(--primary);
+        color: #ffffff;
+        border: none;
+        border-radius: 12px;
+        padding: 0.65rem 1.25rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        text-decoration: none;
+        transition: all 0.25s ease;
+    }
+
+    .btn-custom-primary:hover {
+        background: var(--primary-hover);
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .bg-teal-soft {
+        background: rgba(18, 184, 134, 0.14);
+        color: #099268;
+    }
+
+    .inf-list-item {
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--card-border);
+    }
+
+    .inf-list-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+</style>
+
+<div class="container-fluid px-2">
+
+    <!-- ENCABEZADO -->
+    <div class="inf-header-card d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <span class="badge bg-teal-soft px-3 py-1 rounded-pill mb-2">Mayapo · La Guajira</span>
+            <h2 class="fw-bold mb-1">
+                <i class="fa-solid fa-hotel me-2" style="color: #12b886;"></i>
+                {{ hotel.nombre|default:"Hotel Sol de la Guajira" }}
+            </h2>
+            <p class="text-white-50 mb-0">
+                Descanso frente al Caribe guajiro en Mayapo, con atención cercana, habitaciones cómodas y gestión operativa ágil
+            </p>
+        </div>
+
+    <!-- RESUMEN OPERATIVO EN VIVO -->
+    <div class="row g-4 mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="inf-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Habitaciones</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ total_habitaciones|default:0 }}</div>
+                <small style="color: var(--text-muted);">Registradas en el hotel</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="inf-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Tipos de Habitación</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">{{ total_tipos|default:0 }}</div>
+                <small style="color: var(--text-muted);">Categorías disponibles</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="inf-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Servicios Activos</div>
+                <div class="fs-3 fw-bold" style="color: var(--text-main);">{{ servicios_activos|default:0 }}</div>
+                <small style="color: var(--text-muted);">Atenciones complementarias</small>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <div class="inf-kpi">
+                <div class="small fw-semibold mb-1" style="color: var(--text-muted);">Huéspedes Registrados</div>
+                <div class="fs-3 fw-bold" style="color: #099268;">{{ total_huespedes|default:0 }}</div>
+                <small style="color: var(--text-muted);">En el directorio del sistema</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- IDENTIDAD, UBICACIÓN Y EXPERIENCIA EN MAYAPO -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="inf-card">
+                <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+                    <i class="fa-solid fa-sun me-2" style="color: #12b886;"></i>Nuestra Esencia en Mayapo
+                </h5>
+                <p style="color: var(--text-main); line-height: 1.7;">
+                    <strong>Hotel Sol de la Guajira</strong> ofrece una estadía tranquila y acogedora en <strong>Mayapo, La Guajira</strong>, ideal para viajeros que buscan la brisa marina, los paisajes costeros y el calor humano característico de la región.
+                </p>
+                <p class="mb-4" style="color: var(--text-muted); line-height: 1.7;">
+                    Nuestra operación combina hospitalidad tradicional con control claro de habitaciones, tarifas, reservas, check-in, check-out, servicios y pagos, brindando una experiencia ordenada tanto para el huésped como para el equipo de recepción y administración.
+                </p>
+
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="inf-icon-box"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <div class="fw-bold small" style="color: var(--text-main);">Ubicación</div>
+                                <div class="small" style="color: var(--text-muted);">
+                                    {{ hotel.direccion|default:"Sector costero de Mayapo, La Guajira, Colombia" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="inf-icon-box"><i class="fa-solid fa-phone-volume"></i></div>
+                            <div>
+                                <div class="fw-bold small" style="color: var(--text-main);">Contacto Directo</div>
+                                <div class="small" style="color: var(--text-muted);">
+                                    {{ hotel.telefono|default:"Atención en recepción" }}{% if hotel.email %} · {{ hotel.email }}{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="inf-icon-box"><i class="fa-solid fa-clock"></i></div>
+                            <div>
+                                <div class="fw-bold small" style="color: var(--text-main);">Check-in / Check-out</div>
+                                <div class="small" style="color: var(--text-muted);">Registro ágil y control de estadía</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="inf-icon-box"><i class="fa-solid fa-umbrella-beach"></i></div>
+                            <div>
+                                <div class="fw-bold small" style="color: var(--text-main);">Entorno</div>
+                                <div class="small" style="color: var(--text-muted);">Playa, brisa caribeña y descanso en Mayapo</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORÍAS Y SERVICIOS -->
+        <div class="col-lg-5">
+            <div class="inf-card">
+                <h5 class="fw-bold mb-3" style="color: var(--text-main);">
+                    <i class="fa-solid fa-concierge-bell me-2" style="color: #12b886;"></i>Categorías y Servicios
+                </h5>
+
+                <div class="mb-3">
+                    <div class="small fw-bold text-uppercase mb-2" style="color: var(--text-muted);">Tipos de Habitación</div>
+                    {% for t in tipos_habitacion %}
+                        <div class="inf-list-item">
+                            <div class="fw-semibold" style="color: #099268;">{{ t.nombre }}</div>
+                            <div class="small" style="color: var(--text-muted);">{{ t.descripcion }}</div>
+                        </div>
+                    {% empty %}
+                        <div class="small" style="color: var(--text-muted);">Aún no hay tipos de habitación registrados.</div>
+                    {% endfor %}
+                </div>
+
+                <div class="pt-2 border-top">
+                    <div class="small fw-bold text-uppercase mb-2" style="color: var(--text-muted);">Servicios Disponibles</div>
+                    {% for s in servicios %}
+                        <div class="inf-list-item d-flex justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-semibold small" style="color: var(--text-main);">{{ s.nombre }}</div>
+                                <div class="small" style="color: var(--text-muted);">{{ s.descripcion }}</div>
+                            </div>
+                            <span class="badge bg-teal-soft px-3 py-2 rounded-pill fw-bold">${{ s.precio }}</span>
+                        </div>
+                    {% empty %}
+                        <div class="small" style="color: var(--text-muted);">Aún no hay servicios registrados.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

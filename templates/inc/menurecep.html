@@ -1,0 +1,121 @@
+{% load static %}
+
+<style>
+    .sidebar {
+        width: 260px;
+        background-color: var(--sidebar-bg, #132238);
+        height: 100vh;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: #f8f9fa;
+    }
+
+    .sidebar .nav-link {
+        color: rgba(255, 255, 255, 0.82);
+        padding: 0.55rem 0.75rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .sidebar .nav-link:hover {
+        color: #ffffff;
+        background-color: rgba(20, 184, 166, 0.25);
+    }
+
+    .sidebar .nav-link.active-teal {
+        color: #ffffff;
+        background-color: #0d9488;
+        font-weight: 600;
+    }
+
+    .sidebar .text-muted {
+        color: rgba(255, 255, 255, 0.65) !important;
+    }
+
+    .sidebar-top {
+        flex: 1;
+        overflow-y: auto;
+        overflow-x: hidden;
+    }
+
+    .sidebar-top::-webkit-scrollbar {
+        width: 4px;
+    }
+    .sidebar-top::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+    }
+
+    .sidebar-footer {
+        flex-shrink: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background-color: var(--sidebar-bg, #132238);
+    }
+</style>
+
+<div class="sidebar">
+    <div class="sidebar-top">
+        <div class="brand">
+            <h5 class="fw-bold mb-1 text-warning"><i class="fa-solid fa-sun"></i> SOL DE LA <br>GUAJIRA</h5>
+            <small class="text-muted tracking-wide" style="font-size: 0.7rem;">— HOTEL —</small>
+        </div>
+
+        <div class="p-3">
+            <div class="bg-dark rounded p-2 text-white small d-flex align-items-center gap-2">
+                <div class="bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+                    <i class="fa-solid fa-user-tie small"></i>
+                </div>
+                <div>
+                    <div class="fw-semibold" style="font-size: 0.85rem;">Recepcionista</div>
+                    <div class="text-muted" style="font-size: 0.7rem;">Hotel Sol de la Guajira</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu px-3 py-2">
+            <a href="/rhome" class="nav-link {% if request.path == '/rhome' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-house"></i> Inicio
+            </a>
+            <a href="/lhuespedes" class="nav-link {% if request.path == '/lhuespedes' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-user-plus"></i> Huéspedes
+            </a>
+            <a href="/creservas" class="nav-link {% if request.path == '/creservas' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-calendar-days"></i> Crear reservas
+            </a>
+            <a href="/disponibilidad" class="nav-link {% if request.path == '/disponibilidad' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-magnifying-glass"></i> Consultar disponibilidad
+            </a>
+            <a href="/checkin" class="nav-link {% if request.path == '/checkin' %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-right-to-bracket"></i> Registrar check-in
+            </a>
+            <a href="/checkout" class="nav-link {% if '/checkout' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-right-from-bracket"></i> Registrar check-out
+            </a>
+            <a href="/pagos" class="nav-link {% if '/pagos' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Registrar pagos
+            </a>
+            <a href="/rservicio" class="nav-link {% if '/rservicio' in request.path %}active-teal{% endif %} rounded mb-1">
+                <i class="fa-solid fa-star"></i> Registrar servicios adicionales
+            </a>
+        </div>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="p-3 pb-2">
+            <a href="/logout" class="nav-link text-danger rounded d-flex align-items-center gap-2 text-decoration-none" style="transition: background 0.2s;">
+                <i class="fa-solid fa-power-off"></i>
+                <span class="fw-semibold">Cerrar Sesión</span>
+            </a>
+        </div>
+
+        <div class="p-2 text-center text-muted" style="font-size: 0.75rem; font-style: italic;">
+            Tu descanso,<br>nuestro compromiso
+        </div>
+    </div>
+</div>

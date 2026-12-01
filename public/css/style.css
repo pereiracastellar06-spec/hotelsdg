@@ -1,0 +1,258 @@
+/* Oculta únicamente la barra de navegación del header.html */
+nav, .navbar {
+    display: none !important;
+}
+
+:root {
+  /* Paleta Modern Indigo / Violet */
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+  
+  /* FONDO AZUL REY FUERTE Y VIBRANTE */
+  --bg-gradient: linear-gradient(-45deg, #001f54, #003566, #0056b3, #0066ff);
+  
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --card-border: rgba(226, 232, 240, 0.8);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+
+  --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 20px 25px -5px rgba(99, 102, 241, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(99, 102, 241, 0.35);
+}
+
+/* Soporte para Modo Oscuro */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-gradient: linear-gradient(-45deg, #000814, #001233, #001845, #023e8a);
+    --card-bg: rgba(15, 23, 42, 0.85);
+    --card-border: rgba(51, 65, 85, 0.6);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+}
+
+/* FONDO DE LA PÁGINA */
+body {
+  background: var(--bg-gradient);
+  background-size: 300% 300%;
+  animation: royalBluePower 8s ease infinite alternate;
+  background-attachment: fixed;
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+  margin: 0;
+}
+
+@keyframes royalBluePower {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+
+/* Menú de Categorías (Dropdown Glass) */
+.btn-category-dropdown {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-weight: 600;
+  padding: 0.5rem 1rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  transition: all 0.3s ease;
+}
+
+.btn-category-dropdown:hover, 
+.btn-category-dropdown:focus {
+  background: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+.dropdown-menu-glass {
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown-menu-glass .dropdown-item {
+  color: #f8fafc;
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.dropdown-menu-glass .dropdown-item:hover {
+  background: var(--primary-hover);
+  color: #ffffff;
+}
+
+.dropdown-menu-glass .dropdown-item.active {
+  background: var(--primary-gradient);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Buscador */
+.search-box {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.search-box .form-control {
+  border: 1px solid var(--card-border);
+  border-right: none;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  background: rgba(255, 255, 255, 0.85);
+  color: #0f172a;
+  transition: all 0.3s ease;
+}
+
+.search-box .form-control:focus {
+  box-shadow: none;
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+.search-box:focus-within {
+  box-shadow: var(--shadow-glow);
+}
+
+.search-box .btn-search {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  padding: 0 1.25rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.search-box .btn-search:hover {
+  background: var(--primary-hover);
+  transform: scale(1.02);
+}
+
+.search-box .btn-clear {
+  border: 1px solid var(--card-border);
+  border-left: none;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--text-muted);
+  padding: 0 0.75rem;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.search-box .btn-clear:hover {
+  background: #ffffff;
+  color: var(--text-main);
+}
+
+/* Tarjetas de Productos */
+.product-card {
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-lg), var(--shadow-glow);
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.product-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  background: rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.product-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-img-wrapper img {
+  transform: scale(1.08);
+}
+
+.product-price {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--primary);
+}
+
+/* Badges de Estado */
+.badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.badge-estado::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  position: relative;
+}
+
+.badge-estado.activo {
+  background: rgba(16, 185, 129, 0.15);
+  color: #10b981;
+}
+
+.badge-estado.activo::before {
+  background: #10b981;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  animation: pulseGreen 2s infinite;
+}
+
+.badge-estado.inactivo {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+}
+
+.badge-estado.inactivo::before {
+  background: #ef4444;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  animation: pulseRed 2s infinite;
+}
+
+@keyframes pulseGreen {
+  70% { box-shadow: 0 0 0 5px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+
+@keyframes pulseRed {
+  70% { box-shadow: 0 0 0 5px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}

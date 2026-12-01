@@ -1,0 +1,131 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HOTEL SOL DE LA GUAJIRA</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{% static 'css/bootstrap.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<style>
+    
+
+    .custom-navbar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 1000;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(8px);
+    }
+
+    .nav-link-custom {
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .nav-link-custom:hover {
+        color: #17a2b8;
+    }
+
+    .btn-login-header {
+        background-color: #8b7355;
+        color: #ffffff;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 10px 24px;
+        border: none;
+        text-decoration: none;
+        transition: background-color 0.3s ease;
+    }
+
+    .btn-login-header:hover {
+        background-color: #6e5a42;
+        color: #ffffff;
+    }
+
+    .info-card {
+        background: #ffffff;
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: transform 0.3s ease;
+    }
+
+    .info-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .feature-icon-box {
+        width: 60px;
+        height: 60px;
+        background: rgba(23, 162, 184, 0.1);
+        color: #17a2b8;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .section-title {
+        color: #1a202c;
+        font-weight: 800;
+        position: relative;
+        padding-bottom: 12px;
+    }
+
+    .section-title::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 60px;
+        height: 4px;
+        background: #8b7355;
+        border-radius: 2px;
+    }
+
+    .hotel-badge {
+        background-color: rgba(139, 115, 85, 0.15);
+        color: #8b7355;
+        font-weight: 600;
+        padding: 6px 16px;
+        border-radius: 30px;
+    }
+</style>
+
+</head>
+<body class="bg-dark text-white">
+
+<div class="hero-info-section d-flex flex-column justify-content-center align-items-center text-center p-0">
+    <header class="custom-navbar px-4 py-3 d-flex align-items-center justify-content-between">
+        <a href="/" class="text-decoration-none text-white d-flex align-items-center">
+            <i class="bi bi-sun-fill text-warning fs-3 me-2"></i>
+            <span class="fw-bold fs-5 tracking-wide text-uppercase">Sol de la Guajira</span>
+        </a>
+
+        <div class="d-flex align-items-center gap-4">
+            <nav class="d-none d-md-flex align-items-center gap-3">
+                <a href="/home" class="nav-link-custom">Inicio</a>
+                <a href="/lhabitaciones" class="nav-link-custom">Habitaciones</a>
+                <a href="/lservicios" class="nav-link-custom">Servicios</a>
+                <a href="/info" class="nav-link-custom">Nosotros</a>
+            </nav>
+            <a href="/login" class="btn-login-header">Iniciar Sesión</a>
+        </div>
+    </header>
+
+</div>

@@ -1,0 +1,192 @@
+{% load static %}
+{% include 'inc/header.html' %}
+
+<!-- Iconos Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+<style>
+    .login-banner {
+        background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.4)), 
+                    url("{% static 'img/fondo_hotel.png' %}") no-repeat center center/cover;
+        min-height: 100vh;
+    }
+
+    .location-badge {
+        background-color: rgba(255, 255, 255, 0.25);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-teal {
+        background-color: #17a2b8;
+        color: #ffffff;
+        border: none;
+    }
+
+    .btn-teal:hover {
+        background-color: #138496;
+        color: #ffffff;
+    }
+
+    .text-teal {
+        color: #17a2b8;
+    }
+
+    .bg-teal-subtle {
+        background-color: #e6f7f8;
+    }
+
+    .auth-toggle-btn {
+        text-decoration: none;
+        color: #6c757d;
+        font-weight: 600;
+        padding: 6px 16px;
+        border-radius: 20px;
+        transition: all 0.2s ease;
+        display: inline-block;
+        font-size: 0.875rem;
+    }
+
+    .auth-toggle-btn.active {
+        background-color: #17a2b8;
+        color: #ffffff;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="row g-0 min-vh-100">
+        
+        <!-- COLUMNA IZQUIERDA: Banner promocional -->
+        <div class="col-lg-8 d-none d-lg-flex flex-column justify-content-between p-5 text-white login-banner">
+            <div class="mt-auto mb-2">
+                <div class="d-inline-flex align-items-center rounded-pill px-3 py-1 mb-3 location-badge">
+                    <i class="bi bi-geo-alt-fill text-info me-2"></i>
+                    <span class="small fw-semibold text-white">Mayapo, La Guajira, Colombia</span>
+                </div>
+
+                <h1 class="display-5 fw-bold lh-sm mb-2" style="text-shadow: 2px 2px 8px rgba(0,0,0,0.7);">
+                    Donde el desierto<br>abraza el mar Caribe
+                </h1>
+
+                <p class="lead text-light mb-0" style="text-shadow: 1px 1px 4px rgba(0,0,0,0.7);">
+                    Sistema de gestión integral para brindar experiencias únicas a nuestros huéspedes.
+                </p>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: Formulario -->
+        <div class="col-12 col-lg-4 bg-white d-flex flex-column justify-content-center p-4 p-md-5">
+            
+            <div class="w-100 mx-auto" style="max-width: 380px;">
+                
+                <!-- Header con Selector de Modo (Ingresar / Registrar) -->
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-warning-subtle text-warning p-2 rounded-circle me-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                            <i class="bi bi-sun-fill fs-5"></i>
+                        </div>
+                        <span class="text-muted small fw-medium">Gestión hotelera</span>
+                    </div>
+
+                    <div class="bg-light p-1 rounded-pill d-inline-flex border">
+                        <a href="/login" class="auth-toggle-btn {% if not registrar_mode %}active{% endif %}">Ingresar</a>
+                    </div>
+                </div>
+
+                <!-- Alertas de error o éxito -->
+                {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show small" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endif %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} small" role="alert">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                {% if not registrar_mode %}
+                    <!-- ================= VISTA 1: INICIAR SESIÓN ================= -->
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1">Bienvenido</h2>
+                        <p class="text-muted small mb-4">Ingresa a tu cuenta para continuar</p>
+
+                        <form method="POST">
+                            {% csrf_token %}
+
+                            <div class="mb-3">
+                                <label for="txtUsername" class="form-label small fw-semibold text-secondary">Correo electrónico o nombre de usuario</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-muted border-end-0">
+                                        <i class="bi bi-envelope"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0 ps-0" id="txtUsername" name="txtUsername" value="{{ identificador|default:'' }}" placeholder="usuario o correo@ejemplo.com" autocomplete="username" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="txtPassword" class="form-label small fw-semibold text-secondary">Contraseña</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white text-muted border-end-0">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+                                    <input type="password" class="form-control border-start-0 border-end-0 ps-0 pe-0" id="txtPassword" name="txtPassword" placeholder="••••••••" required>
+                                    <button type="button" class="input-group-text bg-white text-muted border-start-0" id="togglePassword" aria-label="Mostrar contraseña" aria-pressed="false">
+                                        <i class="bi bi-eye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="chkRecordar" name="chkRecordar" value="1" {% if recordar %}checked{% endif %}>
+                                    <label class="form-check-label small text-secondary" for="chkRecordar">
+                                        Recordar sesión
+                                    </label>
+                                </div>
+                                <a href="{% url 'password_reset_request' %}" class="small text-teal text-decoration-none">¿Olvidaste tu contraseña?</a>
+                            </div>
+
+                            <div class="d-grid mb-4">
+                                <button type="submit" class="btn btn-teal py-2 fw-semibold rounded-3">
+                                    Iniciar Sesión
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                {% else %}
+                    
+                {% endif %}
+
+                <div class="text-center">
+                    <span class="text-muted extra-small" style="font-size: 0.75rem;">
+                        Datos de demostración · Proyecto Académico
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const passwordInput = document.getElementById('txtPassword');
+    const togglePassword = document.getElementById('togglePassword');
+    if (passwordInput && togglePassword) {
+        togglePassword.addEventListener('click', function () {
+            const mostrar = passwordInput.type === 'password';
+            passwordInput.type = mostrar ? 'text' : 'password';
+            this.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+            this.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+            this.querySelector('i').classList.toggle('bi-eye', !mostrar);
+            this.querySelector('i').classList.toggle('bi-eye-slash', mostrar);
+        });
+    }
+</script>
+
+{% include 'inc/footer.html' %}
