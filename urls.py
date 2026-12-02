@@ -1,17 +1,23 @@
 from django.urls import path
 from django.contrib import admin
-from hotel_sol_guajira.views import (
-    login, logout, home, info_hotel, registrarusuario, actualizarusuario, eliminarusuario,recepcion_home,admin_home,
-        listarhuespedes, eliminar_huesped, actualizar_huesped, registrarhabitacion, listarhabitaciones, listarservicios,
-        crear_reserva, listar_reservas, modificar_reserva,cancelar_reserva, consultar_disponibilidad, registrar_checkin, registrar_checkout, 
-        registrar_pagos, registrar_servicio_adicional, indicadores, reportes, admin_reservas, ingresos, ocupacion, estadisticas, 
-        registrarhabitacion, tipohab, admin_servicios, admin_huespedes, admin_pagos, admin_info_hotel,
-        admin_editar_habitacion, admin_eliminar_habitacion, admin_editar_tipo_habitacion,
-        admin_eliminar_tipo_habitacion, admin_editar_servicio, admin_eliminar_servicio,
-        admin_editar_huesped, admin_eliminar_huesped, admin_editar_reserva, admin_cancelar_reserva,
-        admin_usuarios, admin_editar_usuario, admin_eliminar_usuario,
-        solicitar_recuperacion_password, verificar_codigo_recuperacion,
-        
+from views import (
+    login, logout, home, info_hotel,
+    registrarusuario, actualizarusuario, eliminarusuario,
+    recepcion_home, admin_home,
+    listarhuespedes, actualizar_huesped, eliminar_huesped,
+    registrarhabitacion, listarhabitaciones, listarservicios,
+    crear_reserva, listar_reservas, modificar_reserva, cancelar_reserva,
+    consultar_disponibilidad, registrar_checkin, registrar_checkout,
+    registrar_pagos, registrar_servicio_adicional,
+    indicadores, reportes, admin_reservas, ingresos, ocupacion, estadisticas,
+    tipohab, admin_servicios, admin_huespedes, admin_pagos, admin_info_hotel,
+    admin_editar_habitacion, admin_eliminar_habitacion,
+    admin_editar_tipo_habitacion, admin_eliminar_tipo_habitacion,
+    admin_editar_servicio, admin_eliminar_servicio,
+    admin_editar_huesped, admin_eliminar_huesped,
+    admin_editar_reserva, admin_cancelar_reserva,
+    admin_usuarios, admin_editar_usuario, admin_eliminar_usuario,
+    solicitar_recuperacion_password, verificar_codigo_recuperacion,
 )
 
 urlpatterns = [
