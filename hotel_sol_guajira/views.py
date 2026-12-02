@@ -27,7 +27,7 @@ def info_hotel(request):
     return render(request, 'nosotros.html')
 
 
-def login(request):
+def log(request):
     if request.method == "POST":
         usr = request.POST.get('txtUsername')
         pas = request.POST.get('txtPassword')

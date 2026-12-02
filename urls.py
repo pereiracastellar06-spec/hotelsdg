@@ -20,7 +20,7 @@ urlpatterns = [
     path('info', info_hotel,),
     path('login', login),
     path('recuperar-password', solicitar_recuperacion_password),
-    path('restablecer-password', verificar_codigo_recuperacion, name='password_reset_verify'),
+    path('restablecer-password', verificar_codigo_recuperacion),
     path('logout', logout),
     path('home', home),
     
