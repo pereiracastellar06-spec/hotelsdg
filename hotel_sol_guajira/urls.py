@@ -1,11 +1,22 @@
 from django.urls import path
 from django.contrib import admin
-from hotel_sol_guajira.views import (
-    login, logout, home, info_hotel, registrarusuario, actualizarusuario, eliminarusuario,recepcion_home,admin_home,
-        registrarhuespedes, listarhuespedes, eliminar_huesped, actualizar_huesped, registrarhabitacion, listarhabitaciones, listarservicios,
-        crear_reserva, listar_reservas, buscar_reservas, modificar_reserva,cancelar_reserva, reactivar_reserva,
-        consultar_disponibilidad, registrar_checkin
+from views import (
+    login, logout, home, info_hotel,
+    registrarusuario, actualizarusuario, eliminarusuario,
+    recepcion_home, 
+    listarhuespedes, actualizar_huesped, eliminar_huesped,
+    registrarhabitacion, listarhabitaciones, listarservicios,
+    crear_reserva, listar_reservas, modificar_reserva, cancelar_reserva,
+    consultar_disponibilidad, registrar_checkin, 
+    admin_reservas, admin_servicios, admin_huespedes, admin_pagos, admin_info_hotel,
+    admin_editar_habitacion, admin_eliminar_habitacion,
+    admin_editar_tipo_habitacion, admin_eliminar_tipo_habitacion,
+    admin_editar_servicio, admin_eliminar_servicio,
+    admin_editar_huesped, admin_eliminar_huesped,
+    admin_editar_reserva, admin_cancelar_reserva,
+    admin_usuarios, admin_editar_usuario, admin_eliminar_usuario,
 )
+
 from views import (
     admin_home as admin_dashboard,
     admin_usuarios,
@@ -74,8 +85,7 @@ urlpatterns = [
     path('ahuespedes/<int:id>/eliminar/', admin_eliminar_huesped),
     path('apagos', admin_pagos),
     path('infohotel', admin_info_hotel),
-    
-    path('rhuespedes', registrarhuespedes),
+
     path('lhuespedes', listarhuespedes),
     path('ahuesped/<int:id>/', actualizar_huesped),
     path('ehuesped/<int:id>/', eliminar_huesped),
@@ -85,10 +95,8 @@ urlpatterns = [
     
     path('creservas', crear_reserva),
     path('lreservas', listar_reservas),
-    path('breserva', buscar_reservas,),
     path('mreservas/<int:id>/', modificar_reserva),
     path('canreservas/<int:id>/', cancelar_reserva, name='cancelar_reserva'),
-    path('reactivarreservas/<int:id>/', reactivar_reserva, name='reactivar_reserva'),
     path('disponibilidad', consultar_disponibilidad),
     path('checkin', registrar_checkin, name='registrar_checkin'),
     
