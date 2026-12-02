@@ -179,6 +179,17 @@
         background: rgba(18, 184, 134, 0.14);
         color: #099268;
     }
+
+    .pass-box {
+        display: inline-block;
+        max-width: 170px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        vertical-align: middle;
+        font-family: monospace;
+        font-size: 0.82rem;
+    }
 </style>
 
 <div class="container-fluid px-2">
@@ -333,7 +344,7 @@
                         <th>Contraseña</th>
                         <th>Rol</th>
                         <th>Estado</th>
-                        <th class="text-center">Acciones</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -349,7 +360,9 @@
                         <td class="fw-semibold">{{ u.nombres }} {{ u.apellidos }}</td>
                         <td>{{ u.username }}</td>
                         <td>{{ u.email }}</td>
-                        <td>{{ u.password }}</td>
+                        <td>
+                            <span class="pass-box" title="{{ u.password }}">{{ u.password }}</span>
+                        </td>
                         <td>
                             <span class="badge bg-teal-soft px-3 py-2 rounded-pill">{{ u.id_Rol.nombre|default:u.id_Rol }}</span>
                         </td>
@@ -372,7 +385,7 @@
                                         <label class="form-label">Correo</label><input type="email" name="email" class="form-control mb-2" value="{{ u.email }}" required>
                                         <label class="form-label">Nueva contraseña (opcional)</label><input type="password" name="password" class="form-control mb-2" maxlength="150">
                                         <label class="form-label">Rol</label><select name="id_Rol" class="form-select mb-2" required>{% for rol in roles %}<option value="{{ rol.id }}" {% if rol.id == u.id_Rol_id %}selected{% endif %}>{{ rol.nombre }}</option>{% endfor %}</select>
-                                        <label class="form-label">Estado</label><select name="estado" class="form-select mb-2"><option value="1" selected>Activo</option><option value="0">Inactivo</option></select>
+                                        <label class="form-label">Estado</label><select name="estado" class="form-select mb-2"><option value="1" {% if u.estado %}selected{% endif %}>Activo</option><option value="0" {% if not u.estado %}selected{% endif %}>Inactivo</option></select>
                                         <label class="form-label">Foto</label><input type="file" name="imagen" class="form-control mb-3" accept="image/*">
                                         <button type="submit" class="btn btn-primary btn-sm">Guardar cambios</button>
                                     </form>
