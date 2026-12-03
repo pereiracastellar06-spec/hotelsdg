@@ -353,7 +353,7 @@
                     <tr>
                         <td>
                             {% if hab.imagen %}
-                                <img src="{% static 'img/' %}{{ hab.imagen }}" alt="Hab. {{ hab.numero }}" class="foto-hab">
+                                <img src="{% static 'img/' %}{{ hab.imagen.url }}" alt="Hab. {{ hab.numero }}" class="foto-hab">
                             {% else %}
                                 <div class="foto-placeholder"><i class="fa-solid fa-bed"></i></div>
                             {% endif %}

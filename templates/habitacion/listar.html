@@ -81,7 +81,7 @@
                     <div>
                         <div class="hotel-img-wrapper">
                             {% if hab.imagen %}
-                                <img src="{% static 'img/' %}{{ hab.imagen }}" class="hotel-img" alt="Habitación {{ hab.numero }}">
+                                <img src="{% static 'img/' %}{{ hab.imagen.url }}" class="hotel-img" alt="Habitación {{ hab.numero }}">
                             {% else %}
                                 <div class="hotel-img d-flex align-items-center justify-content-center text-muted bg-light">
                                     <i class="fa-solid fa-image fa-2x"></i>
